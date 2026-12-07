@@ -234,7 +234,7 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--tile);color:var(--text);
   font-size:22px;line-height:1;cursor:pointer}
 .grab{position:absolute;top:6px;left:50%;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:var(--line)}
-.cbody{overflow-y:auto;padding:4px 22px 24px;-webkit-overflow-scrolling:touch}
+.cbody{overflow-y:auto;padding:4px 22px 24px;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
 .send{background:color-mix(in srgb,var(--c) 12%,var(--tile));border-left:4px solid var(--c);border-radius:8px;padding:12px 16px;margin:6px 0 16px}
 .send h3{margin-bottom:6px}
 .send li{font-size:17px;font-weight:600}
@@ -249,6 +249,8 @@ li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;bo
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
 .kv dt{color:var(--muted)}
 .empty-note{color:var(--muted);padding:30px 0;text-align:center}
+mark{background:#b8860b33;color:var(--gold);border-radius:3px;padding:0 2px;font-style:normal}
+:root.light mark{background:#ffe06655;color:#7a5c00}
 .hfrow{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
 .hfbox{background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:6px 11px;min-width:72px}
 .hfl{display:block;font:600 10px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
@@ -342,7 +344,14 @@ function splitName(n){ const i=n.indexOf(" "); return i<0?["",n]:[n.slice(0,i),n
 function bullets(txt){
   return String(txt||"").split(/\n|\s\|\s/).map(x=>x.replace(/^\s*[*•]\s*/,"").trim()).filter(Boolean);
 }
-function ul(txt){ const b=bullets(txt); return b.length?`<ul>${b.map(x=>`<li>${esc(x).replace(/(draft\w*)/gi,'<span style="color:#d44;font-weight:600">$1</span>')}</li>`).join("")}</ul>`:""; }
+function fmtLine(x){
+  return esc(x)
+    .replace(/==(.+?)==/g,'<mark>$1</mark>')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/__(.+?)__/g,'<u>$1</u>')
+    .replace(/(draft\w*)/gi,'<span style="color:#d44;font-weight:600">$1</span>');
+}
+function ul(txt){ const b=bullets(txt); return b.length?`<ul>${b.map(x=>`<li>${fmtLine(x)}</li>`).join("")}</ul>`:""; }
 
 function tileHTML(p, side, short, gi, si, spos){
   const at = gi===undefined?"":` data-g="${gi}" data-i="${si}"`;
