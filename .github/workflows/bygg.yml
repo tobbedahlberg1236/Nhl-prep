@@ -23,11 +23,9 @@ jobs:
           python-version: '3.12'
 
       - name: Installera beroenden
-        run: pip install -q openpyxl cryptography google-auth google-api-python-client
+        run: pip install -q openpyxl cryptography gdown
 
       - name: Ladda ner Excel från Google Drive
-        env:
-          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
         run: python3 -I scripts/download_excel.py
 
       - name: Kolla om Excel ändrats sedan senaste bygget
