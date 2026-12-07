@@ -184,6 +184,10 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 /* Markeringsknapp */
 .ann-btn{position:absolute;bottom:5px;right:6px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--faint);background:transparent;cursor:pointer;padding:0;z-index:2;transition:border-color .15s,background .15s;opacity:.25;flex:none}
 .tile:hover .ann-btn,.tile[data-ann] .ann-btn,.tile[data-struck] .ann-btn{opacity:1}
+.tile[data-ann="y"]{background:color-mix(in srgb,#e8a825 16%,var(--tile));border-color:color-mix(in srgb,#e8a825 45%,var(--line))}
+.tile[data-ann="r"]{background:color-mix(in srgb,#e5534b 16%,var(--tile));border-color:color-mix(in srgb,#e5534b 45%,var(--line))}
+.tile[data-ann="g"]{background:color-mix(in srgb,#3fb37f 16%,var(--tile));border-color:color-mix(in srgb,#3fb37f 45%,var(--line))}
+.tile[data-ann="b"]{background:color-mix(in srgb,#4a9fd4 16%,var(--tile));border-color:color-mix(in srgb,#4a9fd4 45%,var(--line))}
 .tile[data-ann="y"] .ann-btn{background:#e8a825;border-color:#e8a825}
 .tile[data-ann="r"] .ann-btn{background:#e5534b;border-color:#e5534b}
 .tile[data-ann="g"] .ann-btn{background:#3fb37f;border-color:#3fb37f}
@@ -478,6 +482,7 @@ function openPlayer(key, side){
     rp?.age?{l:"Ålder",v:rp.age+" år"}:null,
     (rp?.h&&rp?.w)?{l:"Längd/vikt",v:rp.h+" cm · "+rp.w+" kg"}:null,
     rp?.shoots?{l:"Skjuter",v:rp.shoots}:null,
+    rp?.pob?{l:"Född",v:rp.pob+(rp.dob?" ("+rp.dob+")":"")}:null,
     rp?.since?{l:"I laget sedan",v:rp.since}:null,
     rp?.contract?{l:"Kontrakt",v:"t.o.m. "+rp.contract+(rp.cap?" · "+rp.cap:"")}:null,
     rp?.draft?{l:"Draft",v:rp.draft}:null,
