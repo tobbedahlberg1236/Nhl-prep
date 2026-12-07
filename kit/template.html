@@ -249,6 +249,10 @@ li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;bo
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
 .kv dt{color:var(--muted)}
 .empty-note{color:var(--muted);padding:30px 0;text-align:center}
+.hfrow{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.hfbox{background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:6px 11px;min-width:72px}
+.hfl{display:block;font:600 10px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.hfv{display:block;font:600 15px Barlow}
 
 @media (max-width:900px),(orientation:portrait){
   .board{grid-template-columns:1fr}
@@ -459,9 +463,20 @@ function openPlayer(key, side){
   const F=card.fields||{};
   const name=p.name||card.nameCaps||"";
   const sec=(k,wide)=>F[k]?`<div class="sec${wide?" wide":""}"><h3>${esc(k)}</h3>${ul(F[k])}</div>`:"";
+  // Hårdfakta-block: hämta fysisk data och kontrakt från truppen
+  const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
+  const hfItems=[
+    rp?.age?{l:"Ålder",v:rp.age+" år"}:null,
+    (rp?.h&&rp?.w)?{l:"Längd/vikt",v:rp.h+" cm · "+rp.w+" kg"}:null,
+    rp?.shoots?{l:"Skjuter",v:rp.shoots}:null,
+    rp?.since?{l:"I laget sedan",v:rp.since}:null,
+    rp?.contract?{l:"Kontrakt",v:"t.o.m. "+rp.contract+(rp.cap?" · "+rp.cap:"")}:null,
+    rp?.draft?{l:"Draft",v:rp.draft}:null,
+  ].filter(Boolean);
+  const hfBlock=hfItems.length?`<div class="hfrow">${hfItems.map(x=>`<div class="hfbox"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
   let body="";
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
-  body+=`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
+  body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
   if(!card.fields) body=`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
   show(c, `<div class="chead"><span class="grab"></span>
       <div class="bigno">${esc(p.no||card.no||"")}</div>
