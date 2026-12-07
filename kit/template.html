@@ -255,9 +255,9 @@ li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;bo
 .empty-note{color:var(--muted);padding:30px 0;text-align:center}
 mark{background:#b8860b33;color:var(--gold);border-radius:3px;padding:0 2px;font-style:normal}
 :root.light mark{background:#ffe06655;color:#7a5c00}
-.hfrow{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}
-.hfbox{background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:6px 11px;min-width:72px}
-.hfl{display:block;font:600 10px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.hfrow{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px;border-top:2px solid var(--c)}
+.hfbox{background:color-mix(in srgb,var(--c) 8%,var(--tile));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:8px;padding:6px 11px;min-width:72px}
+.hfl{display:block;font:600 10px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin-bottom:2px}
 .hfv{display:block;font:600 15px Barlow}
 
 @media (max-width:900px),(orientation:portrait){
