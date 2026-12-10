@@ -181,6 +181,20 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .st2{color:var(--faint);font:500 12px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tile .st2 b{color:var(--muted);font-weight:600}
 .tile .age{font:500 12px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--faint);margin-left:4px}
+/* Nyckelnotiser */
+.flags{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.fl{--fc:#e5534b;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--fc) 55%,var(--line));border-left:7px solid var(--fc);background:color-mix(in srgb,var(--fc) 15%,var(--tile))}
+.fl.g{--fc:#3fb37f}.fl.y{--fc:#e8a825}
+.fl .fic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--fc);color:#fff;display:flex;align-items:center;justify-content:center;font:800 20px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.fl.y .fic{color:#1a1200}
+.fl .fbd{flex:1;min-width:0}
+.fl .fh{font:800 21px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--fc)}
+:root.light .fl.y .fh{color:#8a6100}:root.light .fl.g .fh{color:#167a3e}:root.light .fl.r .fh{color:#b4232f}
+.fl .fdt{font:500 16px/1.3 Barlow,system-ui,sans-serif;margin-top:3px;color:var(--text)}
+.fl .fdt b{font-weight:800;font-size:1.08em;white-space:nowrap}
+.fl .fdate{flex:none;align-self:flex-start;font:700 12px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--panel)}
+.fdot{position:absolute;top:5px;left:5px;min-width:12px;height:12px;border-radius:6px;background:#e5534b;color:#fff;font:800 10px/12px Barlow;text-align:center;box-shadow:0 0 0 2px var(--tile);z-index:2}
+.fdot.g{background:#3fb37f}.fdot.y{background:#e8a825;color:#1a1200}
 /* Markeringsknapp */
 .ann-btn{position:absolute;bottom:5px;right:6px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--faint);background:transparent;cursor:pointer;padding:0;z-index:2;transition:border-color .15s,background .15s;opacity:.25;flex:none}
 .tile:hover .ann-btn,.tile[data-ann] .ann-btn,.tile[data-struck] .ann-btn{opacity:1}
@@ -355,7 +369,24 @@ function fmtLine(x){
     .replace(/__(.+?)__/g,'<u>$1</u>')
     .replace(/(draft\w*)/gi,'<span style="color:#d44;font-weight:600">$1</span>');
 }
-function ul(txt){ const b=bullets(txt); return b.length?`<ul>${b.map(x=>`<li>${fmtLine(x)}</li>`).join("")}</ul>`:""; }
+/* ---- Nyckelnotiser: en punkt som börjar med ! (röd) + (grön) ? (gul) lyfts till en remsa ---- */
+const FLAGRE1=/^([!?])\s*(\S.*)$/, FLAGRE2=/^(\+)(?:\s+(\S.*)|([^\d\s].*))$/;
+const FLAGCLS={"!":"r","+":"g","?":"y"}, FLAGORD={r:0,y:1,g:2};
+function flagParts(txt){ const f=[],rest=[]; for(const b of bullets(txt)){ const m=b.match(FLAGRE1)||b.match(FLAGRE2); if(m) f.push({c:FLAGCLS[m[1]],m:m[1],t:m[2]||m[3]}); else rest.push(b); } return {flags:f,rest}; }
+function ul(txt){ const b=flagParts(txt).rest; return b.length?`<ul>${b.map(x=>`<li>${fmtLine(x)}</li>`).join("")}</ul>`:""; }
+function flagsOf(...txts){ return txts.flatMap(x=>flagParts(x).flags).sort((a,b)=>FLAGORD[a.c]-FLAGORD[b.c]); }
+function flagsOfFields(F){ F=F||{}; return flagsOf(F["Aktuellt"],F["Kan hända"],F["Denna säsong"],F["Tillfälligt"]); }
+function flagBold(s){ return esc(s).replace(/\d+\s+\S+\s+på\s+\d+|\d+\s+på\s+\d+|\d+\s?[-–]\s?\d+(?:\s?[-–]\s?\d+)*|\d+[.,]\d+\s?%/g,'<b class="fn">$&</b>'); }
+function flagHTML(f){
+  let s=f.t, date="";
+  const d=s.match(/\s*\(([^()]{3,14})\)\s*$/); if(d&&/\d/.test(d[1])){ date=d[1]; s=s.slice(0,d.index).trim(); }
+  let head=s, det="";
+  const k=s.search(/:\s|\s[–—]\s/);
+  if(k>0&&k<=80){ head=s.slice(0,k); det=s.slice(k).replace(/^[:\s–—]+/,""); }
+  return `<div class="fl ${f.c}"><span class="fic">${f.m}</span><div class="fbd"><div class="fh">${esc(head)}</div>${det?`<div class="fdt">${flagBold(det)}</div>`:""}</div>${date?`<span class="fdate">${esc(date)}</span>`:""}</div>`;
+}
+function flagsHTML(list){ return list.length?`<div class="flags">${list.map(flagHTML).join("")}</div>`:""; }
+function flagDot(list){ if(!list.length) return ""; const c=list[0].c; return `<span class="fdot ${c}" title="${list.length} nyckelnotis(er)">${list.length>1?list.length:""}</span>`; }
 
 function tileHTML(p, side, short, gi, si, spos){
   const at = gi===undefined?"":` data-g="${gi}" data-i="${si}"`;
@@ -368,6 +399,7 @@ function tileHTML(p, side, short, gi, si, spos){
   const pLast = rp&&rp.lastSeason ? `<div class="st2"><b>${esc(rp.lastSeason)}</b></div>` : "";
   return `<div class="tile${start?" start":""}" data-key="${esc(p.key)}" data-side="${side}" data-no="${esc(p.no)}"${at}>
     ${/målv/i.test(pos)||/start|reserv/i.test(pos)?`<span class="pos">${start?"START":"RESERV"}</span>`:""}
+    ${flagDot(flagsOfFields((DATA.cards[p.key]||{}).fields))}
     <div class="no">${esc(p.no)}</div>
     <div class="info">
       <div class="fnl"><span class="flag">${flag(p.flag)}</span>${esc(fn)}${pAge}</div>
@@ -488,7 +520,7 @@ function openPlayer(key, side){
     rp?.draft?{l:"Draft",v:rp.draft}:null,
   ].filter(Boolean);
   const hfBlock=hfItems.length?`<div class="hfrow">${hfItems.map(x=>`<div class="hfbox"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
-  let body="";
+  let body=flagsHTML(flagsOfFields(F));
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
   body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
   if(!card.fields) body=`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
@@ -730,6 +762,7 @@ function rosterPlayer(p,c){
       ${st?`<div class="stl">${st}</div>`:""}
     </div></div></div>
     <div class="bd">
+      ${flagsHTML(flagsOf(p.news,p.temp,p.season))}
       ${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}
       ${sec("Aktuellt",p.news,"w")}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career,"x")}${sec("Meriter",awards,"x")}${sec("Klubbar",p.clubs,"x")}${sec("Sagt om",p.quotes,"x")}${sec("Familj",p.family,"x")}
@@ -789,7 +822,7 @@ function openRosterCard(team,no){
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}
-    <div class="cbody">${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
+    <div class="cbody">${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
       ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
     </div></div>`);
