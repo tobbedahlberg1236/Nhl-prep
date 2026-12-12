@@ -2,7 +2,7 @@
 """Läser NHL-förberedelsearket och bygger index.html för kommenteringssidan.
 Användning: python3 -I build.py <arket.xlsx> <mall.html> <ut.html>
 """
-import sys, re, json, datetime, warnings
+import sys, re, json, datetime, warnings, unicodedata
 import openpyxl
 from zoneinfo import ZoneInfo
 
@@ -123,9 +123,31 @@ def sheet_stats(team):
             out[s(no)] = f"{s(gp)} m: {s(g) or 0}+{s(a) or 0}={s(tp) or 0}"
     return out
 
+def fold_name(n):
+    """Namnnyckel: utan accenter och med enhetlig -sky-ändelse (Vasilevskiy = Vasilevsky, Šilovs = Silovs)."""
+    n = "".join(c for c in unicodedata.normalize("NFKD", n) if not unicodedata.combining(c)).lower()
+    return re.sub(r"sk(iy|ij|yi|ii|i)\b", "sky", " ".join(n.split()))
+
+def goalie_stats():
+    """namn -> årets målvaktsrad från NHL_Malvakter, i samma format som Uppställning."""
+    if "NHL_Malvakter" not in wb.sheetnames:
+        return {}
+    rows = wb["NHL_Malvakter"].iter_rows(values_only=True)
+    head = [s(x) for x in next(rows)]
+    out = {}
+    for row in rows:
+        r = dict(zip(head, row))
+        if not all(isinstance(r.get(k), (int, float)) for k in ("GP", "W", "L", "OTL", "SV%", "GAA")) or r["GP"] <= 0:
+            continue
+        sv = f"{r['SV%'] * 100:.1f}".replace(".", ",")
+        gaa = f"{r['GAA']:.2f}".replace(".", ",")
+        out[fold_name(s(r.get("Player")))] = f"{int(r['GP'])} m, {int(r['W'])}-{int(r['L'])}-{int(r['OTL'])}, {sv} %, {gaa} GAA"
+    return out
+
 def lineup(c0, side, team):
     flags = team_flags(team)
     cur_stats = sheet_stats(team)
+    goalies = goalie_stats()
     groups, cur = [], None
     for r in range(4, up.max_row + 1):
         label = s(up.cell(r, c0).value)
@@ -134,8 +156,8 @@ def lineup(c0, side, team):
             cur = {"label": label, "players": []}
             groups.append(cur)
         elif cur is not None and (no or name):
-            if (not stat or stat.startswith("Fjol")) and no in cur_stats:
-                stat = cur_stats[no]
+            if not stat or stat.startswith("Fjol"):
+                stat = goalies.get(fold_name(name)) or cur_stats.get(no) or stat
             cur["players"].append({
                 "pos": label, "no": no, "name": name, "stat": stat,
                 "flag": flags.get(no, ""), "key": f"{side}{no}",
