@@ -31,7 +31,11 @@ jobs:
       - name: Kolla om Excel ändrats sedan senaste bygget
         id: kolla
         run: |
-          NEW=$(md5sum data/nhl.xlsx | cut -d' ' -f1)
+          # Excel-hash + tidsfönster: sidan byggs om när Excel ändras, och dessutom två gånger per dygn
+          # (kl 09 och 17 svensk tid ungefär) så att NHL-tabell, form, schema och målfakta hålls färska.
+          SHIFT=$(date -u -d '-8 hours' '+%F %H')
+          SLOT=$([ "${SHIFT#* }" -lt 8 ] && echo a || echo b)
+          NEW="$(md5sum data/nhl.xlsx | cut -d' ' -f1) ${SHIFT% *}$SLOT"
           OLD=$(cat .build-hash 2>/dev/null || echo "")
           echo "Senast byggd hash : $OLD"
           echo "Nuvarande hash    : $NEW"
@@ -48,7 +52,8 @@ jobs:
         if: steps.kolla.outputs.andrad == 'true'
         run: |
           mkdir -p site
-          python3 -I kit/build.py data/nhl.xlsx kit/template.html site/index.html
+          python3 -I kit/build.py data/nhl.xlsx kit/template.html site/index.html | tee /tmp/bygg.txt
+          grep -q '^OK:' /tmp/bygg.txt
 
       - name: Kryptera sidan
         if: steps.kolla.outputs.andrad == 'true'
@@ -66,5 +71,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add app.enc .build-hash
+          [ -f nhl-cache.json ] && git add nhl-cache.json
           git commit -m "Auto-uppdatering från Excel $(date -u '+%Y-%m-%d %H:%M') UTC"
           git push

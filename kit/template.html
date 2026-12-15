@@ -306,13 +306,84 @@ body.edit .bench{display:block}
 body.edit .rows{grid-template-rows:none;grid-auto-rows:minmax(52px,1fr);overflow-y:auto}
 body.edit.dragging,body.edit.dragging *{cursor:grabbing!important}
 body.edit .toast{bottom:auto;top:58px}
+/* Form & schema */
+.form{height:calc(100vh - 48px);height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 40px}
+.form[hidden]{display:none}
+.form .wrap{max-width:1400px;margin:0 auto}
+.fmatch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.fteam{background:var(--tile);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:var(--radius);padding:12px 14px}
+.fteam .fn1{font:800 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.fteam .fsub{color:var(--muted);font-size:14px;margin-top:4px}
+.fstats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.fstats div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:52px}
+.fstats span{display:block;font:700 10px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fstats b{font:700 19px/1.15 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.fh3{font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.glist{display:grid;grid-template-columns:auto auto 1fr auto;gap:2px 10px;font-size:15px;font-variant-numeric:tabular-nums;align-items:center}
+.glist .d{color:var(--muted);font-size:13px;white-space:nowrap}
+.glist .o{font-weight:600}
+.res{display:inline-block;min-width:30px;text-align:center;font:700 12px/20px Barlow;border-radius:5px;color:#fff;padding:0 5px}
+.res.V{background:#2f9e6a}.res.F{background:#d0464a}.res.FÖ{background:#c9971f}
+.dots{display:inline-flex;gap:2px;vertical-align:middle}
+.dots i{width:9px;height:16px;border-radius:2px;background:var(--line)}
+.dots i.V{background:#2f9e6a}.dots i.F{background:#d0464a}.dots i.FÖ{background:#c9971f}
+.ftools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.ftools .chip.on{background:var(--tile-h);border-color:var(--muted)}
+.ftools .note{margin-left:auto;color:var(--muted);font-size:13px}
+.ftab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.ftab th{font:700 11px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ftab th.l,.ftab td.l{text-align:left}
+.ftab td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ftab tr.tr{cursor:pointer}
+.ftab tr.tr:hover td{background:var(--tile)}
+.ftab tr.me td{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ftab tr.cut td{border-bottom:2px dashed var(--muted)}
+.ftab .tn{font:700 17px "Barlow Condensed";text-transform:uppercase;letter-spacing:.02em}
+.ftab .sw{display:inline-block;width:4px;height:16px;border-radius:2px;background:var(--c);vertical-align:-3px;margin-right:7px}
+.ftab .pts{font-weight:700}
+.ftab .nx{color:var(--muted);font-size:13px}
+.ftab tr.det td{background:var(--tile);text-align:left;white-space:normal}
+.fdet{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:4px 4px 8px}
+.fgrp{font:700 13px Barlow;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:18px 0 4px}
+@media (max-width:900px),(orientation:portrait){.fmatch,.fdet{grid-template-columns:1fr}.ftab .hide-s{display:none}}
+/* Målfakta */
+.gf{border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 8%,var(--tile));border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.gf h3{color:var(--gold);margin-bottom:6px}
+.gf .big{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em}
+.gf .big b{color:var(--gold)}
+.gf .sm{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.4}
+.gf .mate{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;line-height:1.4}
+.gf .mate.goalie{font:700 19px/1.25 "Barlow Condensed";color:var(--text)}
+.gf .mate.goalie b{color:#e5534b}
+.gspark{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px}
+.gspark i{width:7px;height:14px;border-radius:2px;background:var(--line)}
+.gspark i.g{background:var(--gold)}
+/* Mål-läge */
+.iconbtn.goal{border-color:#e5534b;color:#fff;background:#d0464a;font-weight:700;letter-spacing:.06em}
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gpick h4{font:800 20px "Barlow Condensed";text-transform:uppercase;border-bottom:3px solid var(--c);padding-bottom:4px;margin-bottom:8px}
+.gpick .gk{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;color:var(--muted);font-size:13px}
+.gpick .gk button{border:1px solid var(--line);background:var(--tile);color:var(--text);border-radius:999px;padding:4px 10px;font:600 13px Barlow;cursor:pointer}
+.gpick .gk button.on{background:var(--gold);border-color:var(--gold);color:#111}
+.gbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.gb{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);border-radius:9px;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;min-width:0}
+.gb:hover{background:var(--tile-h)}
+.gb .n{font:800 22px/1 "Barlow Condensed";min-width:28px;color:var(--c)}
+.gb .t{min-width:0;flex:1}
+.gb .t b{display:block;font:700 16px/1.1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb .t small{color:var(--muted);font-size:12px}
+.gb.dry small{color:var(--gold);font-weight:700}
+.gb.mate{box-shadow:inset 3px 0 0 #e5534b}
+.gback{border:1px solid var(--line);background:var(--tile);color:var(--text);border-radius:8px;padding:6px 12px;font:600 14px Barlow;cursor:pointer;margin-bottom:12px}
+@media (max-width:900px),(orientation:portrait){.gpick{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="top">
-  <nav class="tabs"><button class="tab on" data-view="match">Match</button><button class="tab" data-view="roster">Trupp</button><button class="tab" data-view="h2h">Head-to-head</button><button class="tab" data-view="news">Nyheter</button><button class="tab" data-view="check" style="white-space:nowrap">Kontroll<span class="badge" id="ckbadge"></span></button></nav>
+  <nav class="tabs"><button class="tab on" data-view="match">Match</button><button class="tab" data-view="roster">Trupp</button><button class="tab" data-view="form">Form &amp; schema</button><button class="tab" data-view="h2h">Head-to-head</button><button class="tab" data-view="news">Nyheter</button><button class="tab" data-view="check" style="white-space:nowrap">Kontroll<span class="badge" id="ckbadge"></span></button></nav>
   <h1 id="title"></h1>
   <span class="upd" id="upd"></span>
+  <button class="iconbtn goal" id="goal" title="Mål! Tryck på målskytten (M)">MÅL</button>
   <button class="iconbtn" id="edit" title="Flytta spelare i kedjorna (dra och släpp)">✎ Kedjor</button>
   <button class="iconbtn" id="reload" title="Hämta senaste versionen">↻</button>
   <button class="iconbtn" id="fs" title="Helskärm (F)">⛶ Helskärm</button>
@@ -321,6 +392,7 @@ body.edit .toast{bottom:auto;top:58px}
 <main class="board" id="board"></main>
 <main class="roster" id="roster" hidden></main>
 <main class="h2h" id="h2h" hidden></main>
+<main class="form" id="form" hidden></main>
 <main class="check" id="check" hidden></main>
 <main class="news" id="news" hidden>
   <aside class="nside" id="nside"></aside>
@@ -520,10 +592,10 @@ function openPlayer(key, side){
     rp?.draft?{l:"Draft",v:rp.draft}:null,
   ].filter(Boolean);
   const hfBlock=hfItems.length?`<div class="hfrow">${hfItems.map(x=>`<div class="hfbox"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
-  let body=flagsHTML(flagsOfFields(F));
+  let body=goalFactsHTML(side,p.no||card.no,name)+flagsHTML(flagsOfFields(F));
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
   body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
-  if(!card.fields) body=`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
+  if(!card.fields) body=goalFactsHTML(side,p.no||card.no,name)+`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
   show(c, `<div class="chead"><span class="grab"></span>
       <div class="bigno">${esc(p.no||card.no||"")}</div>
       <div><div class="team">${esc(t.name)} ${flag(p.flag)}</div>
@@ -822,7 +894,7 @@ function openRosterCard(team,no){
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}
-    <div class="cbody">${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
+    <div class="cbody">${side?goalFactsHTML(side,p.no,p.name):""}${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
       ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
     </div></div>`);
@@ -956,24 +1028,204 @@ function renderCheck(){
   <div class="grp">Bocka av själv</div>${man}</div>`;
 }
 document.getElementById("check").addEventListener("change",e=>{const i=e.target.dataset&&e.target.dataset.i; if(i==null) return; const o=ckLoad(); o[i]=e.target.checked; ckSave(o); e.target.closest(".ck").classList.toggle("done",e.target.checked);});
+/* ---------- NHL-DATA: FORM & SCHEMA + MÅLFAKTA ---------- */
+const NHL = (DATA && DATA.nhl) || null;
+const SHORT = {NYI:"NY Islanders",NYR:"NY Rangers",LAK:"LA Kings",TBL:"Tampa Bay",VGK:"Vegas",UTA:"Utah"};
+for(const [n,a] of Object.entries(NAME2ABBR)) if(!SHORT[a]) SHORT[a]=n;
+const shortName = ab => SHORT[ab] || ab;
+const WD=["sön","mån","tis","ons","tor","fre","lör"];
+function seDate(iso, withTime){
+  if(!iso) return "";
+  const d=new Date(iso.replace(" ","T")); if(isNaN(d)) return iso;
+  const s=`${WD[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+  return withTime&&iso.length>10 ? s+" "+iso.slice(11,16) : s;
+}
+const matchAbbr = side => DATA && DATA.teams[side] ? ((DATA.teams[side].facts||{}).abbr || NAME2ABBR[DATA.teams[side].name] || "") : "";
+const resLbl = g => g.res==="FÖ" ? (g.ot==="SO"?"F str":"FÖ") : g.res+(g.ot?(g.ot==="SO"?" str":" ÖT"):"");
+function resChip(g){ return `<span class="res ${g.res}">${resLbl(g)}</span>`; }
+function dotsHTML(list){ return `<span class="dots" title="Senaste 10 (äldst till vänster)">${list.slice().reverse().map(g=>`<i class="${g.res}" title="${esc(seDate(g.date))} ${g.ha==="H"?"mot":"@"} ${g.opp} ${g.gf}–${g.ga}"></i>`).join("")}</span>`; }
+function gameRows(list, played){
+  return list.map(g=>played
+    ? `<span class="d">${esc(seDate(g.date))}</span><span>${g.ha==="H"?"mot":"@"}</span><span class="o">${esc(shortName(g.opp))}</span><span>${resChip(g)} ${g.gf}–${g.ga}</span>`
+    : `<span class="d">${esc(seDate(g.se||g.date,true))}</span><span>${g.ha==="H"?"mot":"@"}</span><span class="o">${esc(shortName(g.opp))}</span><span class="d">${g.type===3?"Slutspel":""}</span>`).join("");
+}
+const ordSv = n => n+":"+([1,2].includes(n%10)&&![11,12].includes(n%100)?"a":"e");
+function rankTxt(s){
+  return [s.divRank?`${ordSv(s.divRank)} i ${s.div}`:"", s.confRank?`${ordSv(s.confRank)} i ${s.conf==="Eastern"?"öst":s.conf==="Western"?"väst":s.conf}`:"", s.leagueRank?`${ordSv(s.leagueRank)} i ligan`:""].filter(Boolean).join(" · ");
+}
+function streakTxt(c){ if(!c) return ""; const m=c.match(/^([WLO]T?)(\d+)$/); if(!m) return c; return {W:"V",L:"F",OT:"FÖ"}[m[1]]+m[2]; }
+function fteamHTML(side){
+  const ab=matchAbbr(side), s=NHL.standings[ab], sc=(NHL.schedule||{})[ab]||{last:[],next:[]};
+  if(!s) return `<div class="fteam"><p class="empty-note">Ingen NHL-data för ${esc(DATA.teams[side].name)}.</p></div>`;
+  const st=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  return `<div class="fteam" style="--c:${COLORS[ab]||"#8b98a8"}">
+    <div class="fn1">${esc(DATA.teams[side].name)}</div>
+    <div class="fsub">${esc(rankTxt(s))}</div>
+    <div class="fstats">${st("Poäng",`${s.pts} p`)}${st("Matcher",s.gp)}${st("V-F-FÖ",`${s.w}-${s.l}-${s.otl}`)}${st("Mål",`${s.gf}-${s.ga}`)}${st("+/-",(s.gd>0?"+":"")+s.gd)}${st("L10",s.l10)}${st("Svit",streakTxt(s.streak))}${st("Hemma",s.home)}${st("Borta",s.road)}</div>
+    <div class="fh3">Senaste ${sc.last.length} ${dotsHTML(sc.last)}</div>
+    <div class="glist">${gameRows(sc.last,true)}</div>
+    <div class="fh3">Kommande (svensk tid)</div>
+    <div class="glist">${gameRows(sc.next.slice(0,5),false)||'<span class="d">Inga fler matcher i schemat.</span>'}</div>
+  </div>`;
+}
+let formMode="div", formOpen=null;
+function formTable(rows, cutAt){
+  const me=new Set([matchAbbr("H"),matchAbbr("B")]);
+  return `<table class="ftab"><thead><tr><th>#</th><th class="l">Lag</th><th>M</th><th>P</th><th class="hide-s">P%</th><th>V-F-FÖ</th><th>+/-</th><th class="l">Senaste 10</th><th class="hide-s">L10</th><th>Svit</th><th class="hide-s">Hemma</th><th class="hide-s">Borta</th><th class="l">Nästa</th></tr></thead><tbody>${
+    rows.map((s,i)=>{ const sc=(NHL.schedule||{})[s.abbr]||{last:[],next:[]}, nx=sc.next[0];
+      const det = formOpen===s.abbr ? `<tr class="det"><td colspan="13"><div class="fdet"><div><div class="fh3">Senaste ${sc.last.length}</div><div class="glist">${gameRows(sc.last,true)}</div></div><div><div class="fh3">Kommande (svensk tid)</div><div class="glist">${gameRows(sc.next,false)||'<span class="d">–</span>'}</div></div></div></td></tr>` : "";
+      return `<tr class="tr${me.has(s.abbr)?" me":""}${cutAt&&i===cutAt-1?" cut":""}" data-ab="${s.abbr}" style="--c:${COLORS[s.abbr]||"#8b98a8"}"><td>${i+1}</td><td class="l"><span class="sw"></span><span class="tn">${esc(shortName(s.abbr))}</span></td><td>${s.gp}</td><td class="pts">${s.pts}</td><td class="hide-s">${s.ptsPct.toFixed(3).replace(/^0/,"").replace(".",",")}</td><td>${s.w}-${s.l}-${s.otl}</td><td>${s.gd>0?"+":""}${s.gd}</td><td class="l">${dotsHTML(sc.last)}</td><td class="hide-s">${s.l10}</td><td>${streakTxt(s.streak)}</td><td class="hide-s">${s.home}</td><td class="hide-s">${s.road}</td><td class="l nx">${nx?`${esc(seDate(nx.se||nx.date,true))} ${nx.ha==="H"?"mot":"@"} ${esc(shortName(nx.opp))}`:"–"}</td></tr>${det}`;
+    }).join("")}</tbody></table>`;
+}
+function renderForm(){
+  const el=document.getElementById("form");
+  if(!NHL||!NHL.standings){ el.innerHTML=`<div class="wrap"><p class="empty-note">NHL-data kunde inte hämtas när sidan byggdes. Se fliken Kontroll.</p></div>`; return; }
+  const all=Object.values(NHL.standings).sort((a,b)=>b.pts-a.pts||a.gp-b.gp||b.rw-a.rw);
+  const by=k=>{ const g={}; all.forEach(s=>(g[s[k]]=g[s[k]]||[]).push(s)); return g; };
+  let body="";
+  if(formMode==="league") body=formTable(all);
+  else if(formMode==="conf"){ const g=by("conf"); body=["Eastern","Western"].filter(k=>g[k]).map(k=>`<div class="fgrp">${k==="Eastern"?"Östra konferensen":"Västra konferensen"}</div>${formTable(g[k],8)}`).join(""); }
+  else { const g=by("div"), mine=[NHL.standings[matchAbbr("H")],NHL.standings[matchAbbr("B")]].filter(Boolean).map(s=>s.div);
+    const order=["Atlantic","Metropolitan","Central","Pacific"].sort((a,b)=>(mine.includes(b)?1:0)-(mine.includes(a)?1:0));
+    body=order.filter(k=>g[k]).map(k=>`<div class="fgrp">${k}</div>${formTable(g[k],3)}`).join(""); }
+  const chip=(m,t)=>`<button class="chip${formMode===m?" on":""}" data-fm="${m}">${t}</button>`;
+  el.innerHTML=`<div class="wrap"><div class="fmatch">${fteamHTML("H")}${fteamHTML("B")}</div>
+    <div class="ftools">${chip("div","Division")}${chip("conf","Konferens")}${chip("league","Hela ligan")}<span class="note">NHL-data hämtad ${esc(NHL.fetched||"")} · klicka på ett lag för hela formen och schemat</span></div>
+    ${body}</div>`;
+}
+document.getElementById("form").addEventListener("click",e=>{
+  const c=e.target.closest("[data-fm]"); if(c){ formMode=c.dataset.fm; formOpen=null; return renderForm(); }
+  const r=e.target.closest("tr.tr"); if(r){ formOpen = formOpen===r.dataset.ab?null:r.dataset.ab; renderForm(); }
+});
+
+/* ---- Målfakta per spelare ---- */
+const foldN = s => String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z ]/g,"").trim();
+function nhlP(side,no,name){
+  const P=(NHL&&NHL.match&&NHL.match.players)||{};
+  // Arket kan ha lagen i omvänd ordning mot NHL-hämtningen: matcha via förkortning
+  const want=matchAbbr(side);
+  const cand=Object.values(P).filter(p=>!want||p.team===want);
+  return cand.find(p=>p.no===String(no)&&(!name||foldN(p.name).split(" ").pop()===foldN(name).split(" ").pop()))
+      || (name&&cand.find(p=>foldN(p.name)===foldN(name)))
+      || cand.find(p=>p.no===String(no)) || null;
+}
+/* Spelare för målpanelen: uppställningen i arket, annars lagets NHL-trupp */
+function nhlTeamPlayers(side){
+  const want=matchAbbr(side), P=(NHL&&NHL.match&&NHL.match.players)||{};
+  const ord={F:0,D:1,G:2};
+  return Object.values(P).filter(p=>p.team===want).sort((a,b)=>ord[a.pos]-ord[b.pos]||(+a.no)-(+b.no)).map(p=>({no:p.no,name:p.name,pos:p.pos}));
+}
+function sideSkaters(side){
+  const ps=[]; effGroups(side).forEach(g=>{ if(/målv/i.test(g.label)) return; g.slots.forEach(s=>s.p&&ps.push(s.p)); });
+  return ps.length ? {list:ps, fromNhl:false} : {list:nhlTeamPlayers(side).filter(p=>p.pos!=="G"), fromNhl:true};
+}
+function sideGoalies(side){
+  const g=effGroups(side).find(x=>/målv/i.test(x.label)), gs=g?g.slots.map(s=>s.p).filter(Boolean):[];
+  return gs.length ? gs : nhlTeamPlayers(side).filter(p=>p.pos==="G");
+}
+function oppGoalie(side){
+  const opp=side==="H"?"B":"H";
+  if(goalieOverride[opp]) return goalieOverride[opp];
+  const p=sideGoalies(opp)[0];
+  return p?p.no:null;
+}
+let goalieOverride={};
+function streakOf(arr){ let n=0; for(const g of (arr||[])){ if(g>0) n++; else break; } return n; }
+function goalFactsHTML(side,no,name,big){
+  if(!NHL||!NHL.match) return "";
+  const p=nhlP(side,no,name); if(!p) return "";
+  const mates=p.mates||[], gNo=oppGoalie(side);
+  const vsG=mates.find(m=>m.pos==="G"&&m.no===String(gNo));
+  const withTxt=w=>w.map(x=>`${esc(x.team)} ${esc(x.seasons)}`).join(", ");
+  let html="";
+  if(p.pos!=="G"){
+    const L=p.last, n=p.since||0, st=streakOf(p.last10);
+    let head;
+    if(p.careerGoals===0) head=`<b>Första NHL-målet!</b>`;
+    else if(!L) head=`Inget mål på minst <b>${n} NHL-matcher</b>${p.lastSeasonWithGoal?` – senaste målsäsong ${esc(p.lastSeasonWithGoal)}`:""}`;
+    else if(n===0) head=st>1?`Mål i <b>${st} raka matcher</b> före i kväll`:`Gjorde mål även i senaste matchen`;
+    else head=`Bryter en svit på <b>${n} ${n===1?"match":"matcher"} utan mål</b>`;
+    const old=L&&(Date.now()-new Date(L.date))>300*864e5;
+    const lastTxt=L?`Senaste målet: ${esc(L.dateSv)}${old?" "+L.date.slice(0,4):""} ${L.ha==="H"?"hemma mot":"borta mot"} ${esc(shortName(L.opp))}${L.playoff?" (slutspel)":""}${L.team&&L.team!==p.team?` – för ${esc(shortName(L.team))}`:""}`:"";
+    const spark=(p.last10||[]).length?`<span class="gspark" title="Mål i senaste matcherna (äldst till vänster)">${p.last10.slice().reverse().map(g=>`<i class="${g>0?"g":""}"></i>`).join("")}</span>`:"";
+    html+=`<div class="big">${head}</div>
+      <div class="sm">${lastTxt}${lastTxt?"<br>":""}${p.seasonGoals!=null?`${p.seasonGoals} mål på ${p.seasonGp} matcher i år före matchen`+(big?` – ett mål nu är hans ${ordSv(p.seasonGoals+1)} för säsongen`:""):""}${spark}</div>`;
+  } else {
+    html+=`<div class="sm">Målvakt</div>`;
+  }
+  if(p.exClub) html+=`<div class="mate goalie">${p.pos==="G"?"Möter":"Mål mot"} sin gamla klubb – <b>${esc(p.exClub.team)}</b> ${esc(p.exClub.seasons)}</div>`;
+  if(vsG) html+=`<div class="mate goalie">Gör mål på gamla lagkamraten <b>#${esc(vsG.no)} ${esc(vsG.name)}</b> – ${withTxt(vsG.with)}</div>`;
+  const others=mates.filter(m=>m!==vsG);
+  if(others.length){
+    const grp=new Map();
+    for(const m of others) for(const w of m.with){ const k=w.team+"|"+w.seasons; if(!grp.has(k)) grp.set(k,{w,ms:[]}); grp.get(k).ms.push(m); }
+    const rows=[...grp.values()].sort((a,b)=>(a.w.league!=="NHL")-(b.w.league!=="NHL")||b.w.end-a.w.end||b.ms.length-a.ms.length);
+    html+=`<div class="mate"><span class="sm">${p.pos==="G"||!vsG?"Gamla lagkamrater i motståndarlaget":"Fler gamla lagkamrater i motståndarlaget"}:</span><br>${rows.map(r=>`<b>${esc(r.w.team)} ${esc(r.w.seasons)}</b>${r.w.league&&r.w.league!=="NHL"?` <span class="sm">(${esc(r.w.league)})</span>`:""}: ${r.ms.map(m=>`#${esc(m.no)} ${esc(splitName(m.name)[1])}${m.pos==="G"?" (MV)":""}`).join(", ")}`).join("<br>")}</div>`;
+  }
+  return `<div class="gf"><h3>Målfakta${NHL.fetched?` · före matchen (NHL-data ${+NHL.fetched.slice(8,10)}/${+NHL.fetched.slice(5,7)} ${esc(NHL.fetched.slice(11,16))})`:""}</h3>${html}</div>`;
+}
+
+/* ---- Mål-läge: tryck på målskytten ---- */
+function goalPickHTML(){
+  const col=side=>{
+    const t=DATA.teams[side], c=teamColor(t), opp=side==="H"?"B":"H";
+    const gs=sideGoalies(opp);
+    const cur=oppGoalie(side);
+    const gk=gs.length?`<div class="gk">Skjuter på: ${gs.map(g=>`<button data-gk="${opp}" data-gno="${esc(g.no)}" class="${g.no===cur?"on":""}">#${esc(g.no)} ${esc(splitName(g.name)[1])}</button>`).join("")}</div>`:"";
+    const {list:ps, fromNhl}=sideSkaters(side);
+    const btn=p=>{ const n=nhlP(side,p.no,p.name), since=n&&n.since, isMate=n&&(n.mates||[]).some(m=>m.pos==="G"&&m.no===String(cur));
+      const sub=!n?"":n.careerGoals===0?"inget NHL-mål":since===0?"mål senast":`${since} utan mål`;
+      return `<button class="gb${since>=10?" dry":""}${isMate?" mate":""}" data-gside="${side}" data-gno="${esc(p.no)}" data-gname="${esc(p.name)}"><span class="n">${esc(p.no)}</span><span class="t"><b>${esc(splitName(p.name)[1])}</b><small>${esc(sub)}</small></span></button>`; };
+    return `<div style="--c:${c}"><h4>${esc(t.name)}</h4>${gk}${fromNhl?'<div class="gk">Ingen uppställning i arket – visar NHL-truppen</div>':""}<div class="gbtns">${ps.map(btn).join("")}</div></div>`;
+  };
+  return `<div class="gpick">${col("H")}${col("B")}</div>
+    <p class="hnote">Guld = 10+ matcher utan mål · röd kant = gammal lagkamrat till målvakten · tryck på en målvakt för att byta vem som står · siffrorna gäller före matchen</p>`;
+}
+function openGoal(){
+  if(!DATA) return;
+  show("#d0464a", `<div class="chead"><span class="grab"></span><div><div class="team">Mål!</div><div class="cname">Vem gjorde mål?</div>
+    <div class="meta">Tryck på målskytten</div></div><button class="close" aria-label="Stäng">×</button></div>
+    <div class="cbody" id="gbody">${NHL&&NHL.match?goalPickHTML():'<p class="empty-note">Målfakta kunde inte hämtas när sidan byggdes (se Kontroll).</p>'}</div>`);
+}
+function openGoalFacts(side,no,name){
+  const t=DATA.teams[side], c=teamColor(t), p=playerFromLineup(side+no)||{};
+  const [fn,ln]=splitName(name);
+  const gb=document.getElementById("gbody"); if(!gb) return;
+  cardEl.style.setProperty("--c",c);
+  cardEl.querySelector(".chead").innerHTML=`<span class="grab"></span><div class="bigno">${esc(no)}</div>
+    <div><div class="team">Mål för ${esc(t.name)}</div><div class="cname">${esc(name)}</div>${p.stat?`<div class="meta">${esc(p.stat)} (före matchen)</div>`:""}</div>
+    <button class="close" aria-label="Stäng">×</button>`;
+  gb.innerHTML=`<button class="gback" data-gback="1">‹ Annan målskytt</button>${goalFactsHTML(side,no,name,true)||'<p class="empty-note">Ingen målfakta för spelaren.</p>'}
+    <button class="gback" data-gcard="${side}${esc(no)}" data-gcside="${side}">Öppna hela spelarkortet ›</button>`;
+  gb.scrollTop=0;
+}
+cardEl.addEventListener("click",e=>{
+  const gk=e.target.closest("[data-gk]"); if(gk){ goalieOverride[gk.dataset.gk]=gk.dataset.gno; document.getElementById("gbody").innerHTML=goalPickHTML(); return; }
+  const b=e.target.closest("[data-gside]"); if(b){ return openGoalFacts(b.dataset.gside,b.dataset.gno,b.dataset.gname); }
+  if(e.target.closest("[data-gback]")) return openGoal();
+  const oc=e.target.closest("[data-gcard]"); if(oc) return openPlayer(oc.dataset.gcard, oc.dataset.gcside);
+});
+document.getElementById("goal").addEventListener("click",openGoal);
+document.addEventListener("keydown",e=>{ if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!bd.classList.contains("open")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) openGoal(); });
 function setView(v){
   if(v!=="match" && document.body.classList.contains("edit")) setEdit(false);
   document.getElementById("check").hidden = v!=="check"; if(v==="check") renderCheck();
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.view===v));
   document.getElementById("board").hidden = v!=="match"; document.getElementById("news").hidden = v!=="news";
   document.getElementById("h2h").hidden = v!=="h2h"; if(v==="h2h") renderH2H();
+  document.getElementById("form").hidden = v!=="form"; if(v==="form") renderForm();
   document.getElementById("roster").hidden = v!=="roster"; if(v==="roster") renderRoster();
   document.body.classList.toggle("v-h2h",v==="h2h");
   document.body.classList.toggle("v-news",v==="news");
   if(v==="news"){ renderNewsSide(); renderNewsMain(); }
-  try{ history.replaceState(null,"",v==="news"?"#nyheter":v==="h2h"?"#h2h":v==="roster"?"#trupp":v==="check"?"#kontroll":"#match"); }catch(e){}
+  try{ history.replaceState(null,"",v==="news"?"#nyheter":v==="h2h"?"#h2h":v==="roster"?"#trupp":v==="check"?"#kontroll":v==="form"?"#form":"#match"); }catch(e){}
 }
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab"); if(b) setView(b.dataset.view);});
 
 document.getElementById("reload").addEventListener("click",()=>location.reload());
 try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches) fsBtn.style.display="none"; }catch(e){}
 render(); ckBadge();
-setView(location.hash==="#kontroll"?"check":location.hash==="#nyheter"?"news":location.hash==="#h2h"?"h2h":location.hash==="#trupp"?"roster":"match");
+setView(location.hash==="#kontroll"?"check":location.hash==="#nyheter"?"news":location.hash==="#h2h"?"h2h":location.hash==="#trupp"?"roster":location.hash==="#form"?"form":"match");
 </script>
 </body>
 </html>

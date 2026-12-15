@@ -352,10 +352,55 @@ def checks():
         add("ok", "Inga Excel-fel i flikarna som sidan läser")
     return out
 
+# --- NHL-data (tabell, form, schema, målfakta) – hämtas vid bygget; får aldrig stoppa bygget ---
+def nhl_data():
+    import importlib.util, os
+    kit = os.path.dirname(os.path.abspath(__file__))
+    cache = os.environ.get("NHL_CACHE") or os.path.join(os.getcwd(), "nhl-cache.json")
+    fh, fb = team_facts(home).get("abbr", ""), team_facts(away).get("abbr", "")
+    err = []
+    try:
+        spec = importlib.util.spec_from_file_location("nhldata", os.path.join(kit, "nhldata.py"))
+        nd = importlib.util.module_from_spec(spec); spec.loader.exec_module(nd)
+        d, err = nd.fetch(home, away, fh, fb)
+    except Exception as e:  # noqa: BLE001
+        d, err = None, [f"{type(e).__name__}: {e}"]
+    if d and d.get("match"):
+        try:
+            json.dump(d, open(cache, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        except Exception:  # noqa: BLE001
+            pass
+        return d, err, "live"
+    # Ingen nätkontakt (t.ex. molnmiljö utan internet): använd senast sparade NHL-data om den finns
+    try:
+        c = json.load(open(cache, encoding="utf-8"))
+        m = c.get("match") or {}
+        if d is None:
+            d = c
+        elif m:
+            d["match"] = m
+        if m and {m.get("home"), m.get("away")} != {fh, fb} and fh and fb:
+            d.pop("match", None)
+            err.append(f"Sparade målfakta gäller {m.get('home')}–{m.get('away')}, inte {fh}–{fb}")
+        return d, err, "cache"
+    except Exception:  # noqa: BLE001
+        return d, err, "live" if d else "none"
+
+NHL, NHL_ERR, NHL_SRC = nhl_data()
+
 try:
     CHECKS = checks()
 except Exception as e:
     CHECKS = [{"level": "warn", "title": "Automatisk kontroll kunde inte köras", "detail": str(e)[:200]}]
+if not NHL:
+    CHECKS.append({"level": "warn", "title": "NHL-data kunde inte hämtas – fliken Form & schema och målfakta saknas",
+                   "detail": "; ".join(NHL_ERR)[:300]})
+elif NHL_SRC == "cache" or NHL_ERR:
+    CHECKS.append({"level": "warn", "title": f"NHL-data från {NHL.get('fetched', '?')}" + (" (sparad kopia)" if NHL_SRC == "cache" else ""),
+                   "detail": "; ".join(NHL_ERR)[:300] or "Kunde inte hämta färsk data vid bygget."})
+else:
+    CHECKS.append({"level": "ok", "title": "NHL-data (tabell, form, schema, målfakta)",
+                   "detail": f"Hämtad {NHL['fetched']} · {len(NHL['match']['players'])} spelare med målfakta"})
 
 data = {
     "checks": CHECKS,
@@ -367,6 +412,7 @@ data = {
     "cards": cards,
     "h2h": h2h(),
     "rosters": rosters,
+    "nhl": NHL,
     "myTeams": [s(wb["Lagfakta"].cell(r, 1).value) for r in range(4, wb["Lagfakta"].max_row + 1) if s(wb["Lagfakta"].cell(r, 1).value)],
 }
 
@@ -389,4 +435,4 @@ html = html.replace("/*__DATA__*/null", blob).replace("__TITLE__", f"{home} – 
 open(out, "w", encoding="utf-8").write(html)
 print(f"OK: {home} – {away}, {len(cards)} spelarkort, "
       f"{sum(len(g['players']) for t in data['teams'].values() for g in t['groups'])} i uppställning, "
-      f"kontroll: {sum(c['level']=='err' for c in CHECKS)} fel, {sum(c['level']=='warn' for c in CHECKS)} varningar")
+      f"NHL-data: {NHL_SRC}, kontroll: {sum(c['level']=='err' for c in CHECKS)} fel, {sum(c['level']=='warn' for c in CHECKS)} varningar")
