@@ -236,7 +236,52 @@ def h2h():
     out["sections"] = [x for x in out["sections"] if x["rows"]]
     return out
 
-data_groups = {"H": lineup(1, "H", home), "B": lineup(6, "B", away)}
+def lineup_kedjor(side, team):
+    """Reserv när Uppställning är tom: läs lagets block (t.ex. Ottawa_27) direkt i fliken Kedjor&PP."""
+    if "Kedjor&PP" not in wb.sheetnames:
+        return []
+    ws = wb["Kedjor&PP"]
+    key = re.sub(r"\W", "", team).lower() + "_27"
+    pos0 = next(((c.row, c.column) for row in ws.iter_rows() for c in row
+                 if isinstance(c.value, str) and re.sub(r"[^\w]", "", c.value).lower() == key), None)
+    if not pos0:
+        return []
+    r0, c0 = pos0
+    flags, cur_stats, goalies = team_flags(team), sheet_stats(team), goalie_stats()
+    def pl(pos, no, name):
+        no, name = s(no), s(name).strip()
+        if not no or not name:
+            return None
+        stat = goalies.get(fold_name(name)) or cur_stats.get(no) or ""
+        return {"pos": pos, "no": no, "name": name, "stat": stat, "flag": flags.get(no, ""), "key": f"{side}{no}"}
+    v = lambda r, k: ws.cell(r, c0 + k).value
+    groups, mv = [], []
+    for r in range(r0 + 1, r0 + 10):
+        lab = s(v(r, 0)).strip().lower()
+        m = re.match(r"(\d)(st|nd|rd|th)$", lab)
+        if m:
+            ps = [pl(p, v(r, k), v(r, k + 1)) for p, k in (("LW ▶", 1), ("C ▶", 3), ("RW ▶", 5))]
+            groups.append({"label": f"Kedja {m.group(1)}", "players": [x for x in ps if x]})
+        elif lab.startswith("backpar"):
+            ps = [pl(p, v(r, k), v(r, k + 1)) for p, k in (("V ▶", 1), ("H ▶", 3))]
+            groups.append({"label": s(v(r, 0)).strip(), "players": [x for x in ps if x]})
+            g = pl("Start ▶" if not mv else "Reserv ▶", v(r, 5), v(r, 6))
+            if g and isinstance(v(r, 5), (int, float)):
+                mv.append(g)
+    if mv:
+        groups.append({"label": "Målvakter", "players": mv[:2]})
+    return [g for g in groups if g["players"]]
+
+def lineup_any(c0, side, team):
+    g = lineup(c0, side, team)
+    if not g:
+        g = lineup_kedjor(side, team)
+        if g:
+            LINEUP_SRC[side] = "Kedjor&PP"
+    return g
+
+LINEUP_SRC = {}
+data_groups = {"H": lineup_any(1, "H", home), "B": lineup_any(6, "B", away)}
 team_sheets = [w.title for w in wb.worksheets if w["A2"].value == "Nr" and w.title != "Mall"]
 rosters = {}
 for tname in team_sheets:
@@ -315,6 +360,9 @@ def checks():
         add("warn", "Uppställningen är inte 12 forwards, 6 backar, 2 målvakter", " · ".join(bad))
     else:
         add("ok", "Uppställningen komplett", "12 forwards, 6 backar och 2 målvakter per lag")
+    for sd, src in LINEUP_SRC.items():
+        add("ok", f"{home if sd == 'H' else away}: uppställningen hämtad från {src}",
+            "Fliken Uppställning var tom för laget, så kedjorna lästes direkt från lagets block i Kedjor&PP")
     # 6. KONTROLL-kolumnen (DY) i lagbladen
     for t in (home, away):
         if t not in wb.sheetnames:
