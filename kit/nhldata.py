@@ -16,6 +16,7 @@ NAME2ABBR = {"Anaheim": "ANA", "Boston": "BOS", "Buffalo": "BUF", "Calgary": "CG
              "New York Rangers": "NYR", "NY Rangers": "NYR", "Ottawa": "OTT", "Philadelphia": "PHI", "Pittsburgh": "PIT",
              "San Jose": "SJS", "Seattle": "SEA", "St. Louis": "STL", "Tampa": "TBL", "Tampa Bay": "TBL", "Toronto": "TOR",
              "Utah": "UTA", "Vancouver": "VAN", "Vegas": "VGK", "Washington": "WSH", "Winnipeg": "WPG"}
+RECENT_GOALS = 3      # antal senaste målmatcher med videoklipp per spelare
 SEASONS_BACK = 4      # så långt bakåt vi letar efter senaste målet match för match
 DEADLINE = 240        # sekunder; därefter ger vi upp och bygger utan NHL-data
 
@@ -147,7 +148,7 @@ def player_facts(p, team_ab):
     out["seasonGp"] = sum(s.get("gamesPlayed", 0) for s in seasons if s["season"] == cur and s["gameTypeId"] == 2) if cur else 0
     out["careerGoals"] = ((landing.get("careerTotals") or {}).get("regularSeason") or {}).get("goals")
     # gå bakåt match för match tills vi hittar ett mål
-    since, last = 0, None
+    since, last, recent = 0, None, []
     for season in nhl_seasons[:SEASONS_BACK]:
         logs = []
         for gtype in (3, 2):  # slutspel kommer efter grundserien i en säsong
@@ -156,9 +157,13 @@ def player_facts(p, team_ab):
         logs.sort(key=lambda g: g.get("gameDate", ""), reverse=True)
         for g in logs:
             if g.get("goals", 0) > 0:
-                last = g
-                break
-            since += 1
+                if last is None:
+                    last = g
+                recent.append(g)
+                if len(recent) >= RECENT_GOALS:
+                    break
+            elif last is None:
+                since += 1
         if last:
             last = {"date": last["gameDate"], "dateSv": se_date(last["gameDate"]), "season": season_label(season),
                     "opp": last.get("opponentAbbrev", ""), "ha": "H" if last.get("homeRoadFlag") == "H" else "B",
@@ -166,6 +171,10 @@ def player_facts(p, team_ab):
             break
     out["since"] = since
     out["last"] = last
+    # Senaste målmatcherna (för videoklipp); klippen läggs till i match_facts
+    out["recent"] = [{"gid": g.get("gameId"), "date": g["gameDate"], "dateSv": se_date(g["gameDate"]),
+                      "opp": g.get("opponentAbbrev", ""), "ha": "H" if g.get("homeRoadFlag") == "H" else "B",
+                      "goals": g.get("goals", 1), "playoff": g["_type"] == 3} for g in recent if g.get("gameId")]
     if not last:
         older = [s for s in seasons if s.get("goals", 0) > 0 and s["season"] not in nhl_seasons[:SEASONS_BACK]]
         out["lastSeasonWithGoal"] = season_label(max(s["season"] for s in older)) if older else ""
@@ -175,6 +184,25 @@ def player_facts(p, team_ab):
     out["last10"] = [g.get("goals", 0) for g in recent]
     out["last10pts"] = sum(g.get("points", 0) for g in recent)
     return out
+
+def add_clips(facts):
+    """Hämtar matchsammanfattningen för varje målmatch och kopplar NHL:s videoklipp till spelarens mål."""
+    gids = sorted({r["gid"] for f in facts for r in f.get("recent", [])})
+    def summary(gid):
+        try:
+            d = get(f"gamecenter/{gid}/landing")
+        except Exception:  # noqa: BLE001
+            return gid, {}
+        clips = {}
+        for per in (d.get("summary") or {}).get("scoring", []):
+            for gl in per.get("goals", []):
+                if gl.get("highlightClip"):
+                    clips.setdefault(gl.get("playerId"), []).append(gl["highlightClip"])
+        return gid, clips
+    by_game = dict(pmap(summary, gids))
+    for f in facts:
+        for r in f.get("recent", []):
+            r["clips"] = by_game.get(r["gid"], {}).get(f["id"], [])
 
 def teammate_links(a, b):
     """Gemensamma lag (samma säsong, liga och lag) för två spelare, sammanslagna till perioder."""
@@ -213,6 +241,7 @@ def match_facts(home_ab, away_ab):
                 if last[1] == "NHL":
                     cnt[last[2]] = cnt.get(last[2], 0) + 1
         club[side] = max(cnt, key=cnt.get) if cnt else ""
+    add_clips(facts)
     players = {}
     for f in facts:
         opp = [o for o in facts if o["side"] != f["side"]]

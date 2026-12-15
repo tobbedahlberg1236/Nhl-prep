@@ -385,6 +385,17 @@ body.edit .toast{bottom:auto;top:58px}
 .live.flash{animation:lflash 1.2s 3}
 @keyframes lpulse{50%{opacity:.3}}
 @keyframes lflash{50%{background:#d0464a;color:#fff;border-color:#d0464a}}
+.vrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.vbtn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:4px 11px;font:600 13px Barlow;cursor:pointer;white-space:nowrap}
+.vbtn:hover{border-color:var(--gold);color:var(--gold)}
+.vid{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.vid[hidden]{display:none}
+.vbox{width:min(1100px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vhead{position:relative;padding:12px 64px 12px 16px;font:700 18px "Barlow Condensed";letter-spacing:.03em;text-transform:uppercase;min-height:56px;display:flex;align-items:center}
+.vhead .close{top:6px;right:8px}
+.vframe{position:relative;aspect-ratio:16/9;background:#000}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vnote{color:var(--muted);font-size:12px;padding:8px 16px}
 </style>
 </head>
 <body>
@@ -1161,8 +1172,11 @@ function goalFactsHTML(side,no,name,big,live){
     const old=L&&(Date.now()-new Date(L.date))>300*864e5;
     const lastTxt=L?`Senaste målet: ${esc(L.dateSv)}${old?" "+L.date.slice(0,4):""} ${L.ha==="H"?"hemma mot":"borta mot"} ${esc(shortName(L.opp))}${L.playoff?" (slutspel)":""}${L.team&&L.team!==p.team?` – för ${esc(shortName(L.team))}`:""}`:"";
     const spark=(p.last10||[]).length?`<span class="gspark" title="Mål i senaste matcherna (äldst till vänster)">${p.last10.slice().reverse().map(g=>`<i class="${g>0?"g":""}"></i>`).join("")}</span>`:"";
+    const vids=(p.recent||[]).flatMap(r=>(r.clips||[]).map((c,i)=>({c,r,i,n:r.clips.length})));
+    const old2=r=>(Date.now()-new Date(r.date))>300*864e5;
+    const vidRow=vids.length?`<div class="vrow"><span class="sm">Senaste målen:</span>${vids.map(v=>`<button class="vbtn" data-clip="${v.c}" data-ctitle="${esc(p.name)} – ${esc(v.r.dateSv)}${old2(v.r)?" "+v.r.date.slice(0,4):""} ${v.r.ha==="H"?"hemma mot":"borta mot"} ${esc(shortName(v.r.opp))}${v.n>1?` (mål ${v.i+1})`:""}">▶ ${esc(v.r.dateSv)}${old2(v.r)?" "+v.r.date.slice(2,4):""} ${v.r.ha==="H"?"mot":"@"} ${esc(v.r.opp)}${v.n>1?` (${v.i+1})`:""}${v.r.playoff?" SP":""}</button>`).join("")}</div>`:"";
     html+=`<div class="big">${head}</div>
-      <div class="sm">${lastTxt}${lastTxt?"<br>":""}${live&&live.seasonTotal?`Säsongens <b>${ordSv(live.seasonTotal)}</b> mål (${p.seasonGoals} före matchen, ${p.seasonGp} matcher)`:p.seasonGoals!=null?`${p.seasonGoals} mål på ${p.seasonGp} matcher i år före matchen`+(big?` – ett mål nu är hans ${ordSv(p.seasonGoals+1)} för säsongen`:""):""}${spark}</div>${liveLine}`;
+      <div class="sm">${lastTxt}${lastTxt?"<br>":""}${live&&live.seasonTotal?`Säsongens <b>${ordSv(live.seasonTotal)}</b> mål (${p.seasonGoals} före matchen, ${p.seasonGp} matcher)`:p.seasonGoals!=null?`${p.seasonGoals} mål på ${p.seasonGp} matcher i år före matchen`+(big?` – ett mål nu är hans ${ordSv(p.seasonGoals+1)} för säsongen`:""):""}${spark}</div>${liveLine}${vidRow}`;
   } else {
     html+=`<div class="sm">Målvakt</div>`;
   }
@@ -1336,6 +1350,21 @@ cardEl.addEventListener("click",e=>{
 });
 if(liveEl) liveEl.addEventListener("click",()=>LIVE.score&&openLiveList());
 if(RELAY && NHL) livePoll();
+/* ---------- VIDEO: NHL:s målklipp ---------- */
+const VPLAYER="https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=";
+const vidEl=document.createElement("div"); vidEl.className="vid"; vidEl.hidden=true;
+vidEl.innerHTML=`<div class="vbox"><div class="vhead"><span id="vtitle"></span><button class="close" data-vclose="1" aria-label="Stäng video">×</button></div><div class="vframe"></div><div class="vnote">Klipp från NHL.com – reklam kan visas före klippet.</div></div>`;
+document.body.appendChild(vidEl);
+function openClip(id,title){
+  if(!/^\d+$/.test(String(id))) return;
+  vidEl.querySelector("#vtitle").textContent=title||"";
+  vidEl.querySelector(".vframe").innerHTML=`<iframe src="${VPLAYER}${id}&autoplay=true" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  vidEl.hidden=false;
+}
+function closeClip(){ vidEl.hidden=true; vidEl.querySelector(".vframe").innerHTML=""; }
+vidEl.addEventListener("click",e=>{ if(e.target===vidEl||e.target.closest("[data-vclose]")) closeClip(); });
+document.addEventListener("keydown",e=>{ if(!vidEl.hidden&&(e.key==="Escape"||e.key===" "||e.key==="Backspace")){ e.preventDefault(); e.stopImmediatePropagation(); closeClip(); } },true);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-clip]"); if(b){ e.stopPropagation(); openClip(b.dataset.clip,b.dataset.ctitle); } },true);
 function setView(v){
   if(v!=="match" && document.body.classList.contains("edit")) setEdit(false);
   document.getElementById("check").hidden = v!=="check"; if(v==="check") renderCheck();
