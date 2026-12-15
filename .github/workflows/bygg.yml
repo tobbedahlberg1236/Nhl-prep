@@ -35,7 +35,9 @@ jobs:
           # (kl 09 och 17 svensk tid ungefär) så att NHL-tabell, form, schema och målfakta hålls färska.
           SHIFT=$(date -u -d '-8 hours' '+%F %H')
           SLOT=$([ "${SHIFT#* }" -lt 8 ] && echo a || echo b)
-          NEW="$(md5sum data/nhl.xlsx | cut -d' ' -f1) ${SHIFT% *}$SLOT"
+          # + byggkoden: ändrad mall eller byggskript ger också ett nytt bygge direkt
+          KIT=$(cat kit/build.py kit/nhldata.py kit/template.html kit/relay.txt 2>/dev/null | md5sum | cut -c1-8)
+          NEW="$(md5sum data/nhl.xlsx | cut -d' ' -f1) ${SHIFT% *}$SLOT $KIT"
           OLD=$(cat .build-hash 2>/dev/null || echo "")
           echo "Senast byggd hash : $OLD"
           echo "Nuvarande hash    : $NEW"
