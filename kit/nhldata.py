@@ -91,7 +91,7 @@ def schedule(ab):
             se_time = loc.strftime("%Y-%m-%d %H:%M")
         except Exception:  # noqa: BLE001
             se_time = ""
-        item = {"date": g["gameDate"], "se": se_time, "opp": op["abbrev"], "ha": "H" if home else "B",
+        item = {"id": g["id"], "start": start, "date": g["gameDate"], "se": se_time, "opp": op["abbrev"], "ha": "H" if home else "B",
                 "type": g["gameType"]}
         if g.get("gameState") in ("FINAL", "OFF"):
             last = (g.get("gameOutcome") or {}).get("lastPeriodType", "REG")

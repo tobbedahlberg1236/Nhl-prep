@@ -376,12 +376,22 @@ body.edit .toast{bottom:auto;top:58px}
 .gb.mate{box-shadow:inset 3px 0 0 #e5534b}
 .gback{border:1px solid var(--line);background:var(--tile);color:var(--text);border-radius:8px;padding:6px 12px;font:600 14px Barlow;cursor:pointer;margin-bottom:12px}
 @media (max-width:900px),(orientation:portrait){.gpick{grid-template-columns:1fr}}
+.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--tile);color:var(--text);border-radius:999px;padding:4px 12px;font:600 14px Barlow;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live b{font:700 16px "Barlow Condensed";letter-spacing:.03em}
+.live span{color:var(--muted)}
+.live .ldot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.live .ldot.on{background:#e5534b;animation:lpulse 1.4s infinite}
+.live.err{opacity:.6}
+.live.flash{animation:lflash 1.2s 3}
+@keyframes lpulse{50%{opacity:.3}}
+@keyframes lflash{50%{background:#d0464a;color:#fff;border-color:#d0464a}}
 </style>
 </head>
 <body>
 <div class="top">
   <nav class="tabs"><button class="tab on" data-view="match">Match</button><button class="tab" data-view="roster">Trupp</button><button class="tab" data-view="form">Form &amp; schema</button><button class="tab" data-view="h2h">Head-to-head</button><button class="tab" data-view="news">Nyheter</button><button class="tab" data-view="check" style="white-space:nowrap">Kontroll<span class="badge" id="ckbadge"></span></button></nav>
   <h1 id="title"></h1>
+  <button class="live" id="live" hidden title="Live från NHL – tryck för kvällens mål"></button>
   <span class="upd" id="upd"></span>
   <button class="iconbtn goal" id="goal" title="Mål! Tryck på målskytten (M)">MÅL</button>
   <button class="iconbtn" id="edit" title="Flytta spelare i kedjorna (dra och släpp)">✎ Kedjor</button>
@@ -1100,14 +1110,15 @@ document.getElementById("form").addEventListener("click",e=>{
 
 /* ---- Målfakta per spelare ---- */
 const foldN = s => String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z ]/g,"").trim();
-function nhlP(side,no,name){
+function nhlP(side,no,name,pid){
   const P=(NHL&&NHL.match&&NHL.match.players)||{};
+  if(pid){ const byId=Object.values(P).find(p=>p.id===pid); return byId||null; }
   // Arket kan ha lagen i omvänd ordning mot NHL-hämtningen: matcha via förkortning
   const want=matchAbbr(side);
   const cand=Object.values(P).filter(p=>!want||p.team===want);
   return cand.find(p=>p.no===String(no)&&(!name||foldN(p.name).split(" ").pop()===foldN(name).split(" ").pop()))
       || (name&&cand.find(p=>foldN(p.name)===foldN(name)))
-      || cand.find(p=>p.no===String(no)) || null;
+      || (!name ? cand.find(p=>p.no===String(no)) : null) || null;
 }
 /* Spelare för målpanelen: uppställningen i arket, annars lagets NHL-trupp */
 function nhlTeamPlayers(side){
@@ -1131,10 +1142,11 @@ function oppGoalie(side){
 }
 let goalieOverride={};
 function streakOf(arr){ let n=0; for(const g of (arr||[])){ if(g>0) n++; else break; } return n; }
-function goalFactsHTML(side,no,name,big){
-  if(!NHL||!NHL.match) return "";
-  const p=nhlP(side,no,name); if(!p) return "";
-  const mates=p.mates||[], gNo=oppGoalie(side);
+function goalFactsHTML(side,no,name,big,live){
+  const liveLine = live ? `<div class="sm">${[live.goalieNo?`Målvakt: #${esc(live.goalieNo)} ${esc(live.goalieName)}`:live.empty?"I tom kasse":"", live.shot?"Skott: "+esc(live.shot):""].filter(Boolean).join(" · ")}</div>` : "";
+  const p=NHL&&NHL.match?nhlP(side,no,name,live&&live.pid):null;
+  if(!p) return live ? `<div class="gf"><h3>Målfakta</h3>${live.seasonTotal?`<div class="big">Säsongens <b>${ordSv(live.seasonTotal)} mål</b>${live.tonight>1?` · ${ordSv(live.tonight)} i kväll`:""}</div>`:""}${liveLine}</div>` : "";
+  const mates=p.mates||[], gNo=live&&live.goalieNo ? live.goalieNo : oppGoalie(side);
   const vsG=mates.find(m=>m.pos==="G"&&m.no===String(gNo));
   const withTxt=w=>w.map(x=>`${esc(x.team)} ${esc(x.seasons)}`).join(", ");
   let html="";
@@ -1145,11 +1157,12 @@ function goalFactsHTML(side,no,name,big){
     else if(!L) head=`Inget mål på minst <b>${n} NHL-matcher</b>${p.lastSeasonWithGoal?` – senaste målsäsong ${esc(p.lastSeasonWithGoal)}`:""}`;
     else if(n===0) head=st>1?`Mål i <b>${st} raka matcher</b> före i kväll`:`Gjorde mål även i senaste matchen`;
     else head=`Bryter en svit på <b>${n} ${n===1?"match":"matcher"} utan mål</b>`;
+    if(live&&live.tonight>=2) head=live.tonight===3?`<b>HATTRICK!</b>`:`<b>${ordSv(live.tonight)} målet i kväll</b>`;
     const old=L&&(Date.now()-new Date(L.date))>300*864e5;
     const lastTxt=L?`Senaste målet: ${esc(L.dateSv)}${old?" "+L.date.slice(0,4):""} ${L.ha==="H"?"hemma mot":"borta mot"} ${esc(shortName(L.opp))}${L.playoff?" (slutspel)":""}${L.team&&L.team!==p.team?` – för ${esc(shortName(L.team))}`:""}`:"";
     const spark=(p.last10||[]).length?`<span class="gspark" title="Mål i senaste matcherna (äldst till vänster)">${p.last10.slice().reverse().map(g=>`<i class="${g>0?"g":""}"></i>`).join("")}</span>`:"";
     html+=`<div class="big">${head}</div>
-      <div class="sm">${lastTxt}${lastTxt?"<br>":""}${p.seasonGoals!=null?`${p.seasonGoals} mål på ${p.seasonGp} matcher i år före matchen`+(big?` – ett mål nu är hans ${ordSv(p.seasonGoals+1)} för säsongen`:""):""}${spark}</div>`;
+      <div class="sm">${lastTxt}${lastTxt?"<br>":""}${live&&live.seasonTotal?`Säsongens <b>${ordSv(live.seasonTotal)}</b> mål (${p.seasonGoals} före matchen, ${p.seasonGp} matcher)`:p.seasonGoals!=null?`${p.seasonGoals} mål på ${p.seasonGp} matcher i år före matchen`+(big?` – ett mål nu är hans ${ordSv(p.seasonGoals+1)} för säsongen`:""):""}${spark}</div>${liveLine}`;
   } else {
     html+=`<div class="sm">Målvakt</div>`;
   }
@@ -1207,6 +1220,122 @@ cardEl.addEventListener("click",e=>{
 });
 document.getElementById("goal").addEventListener("click",openGoal);
 document.addEventListener("keydown",e=>{ if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!bd.classList.contains("open")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) openGoal(); });
+/* ---------- LIVE: resultat och automatiska målkort via NHL-reläet ---------- */
+const RELAY = /*__RELAY__*/"";
+const LIVE = {gid:null, state:"", loaded:false, seen:new Set(), goals:[], ppl:{}, teams:{}, timer:null, err:0, score:null};
+const liveEl = document.getElementById("live");
+function liveSideOfTeam(teamId){ const ab=LIVE.teams[teamId]; return ab===matchAbbr("H")?"H":ab===matchAbbr("B")?"B":null; }
+function strengthTxt(code, scorerHome){
+  if(!/^\d{4}$/.test(code||"")) return "";
+  const [ag,as,hs,hg]=code.split("").map(Number);
+  const my=scorerHome?hs:as, op=scorerHome?as:hs, opG=scorerHome?ag:hg;
+  if(!opG) return "i tom kasse";
+  if(my>op) return "i powerplay"; if(my<op) return "i boxplay"; return "";
+}
+function liveFindGame(){
+  const h=matchAbbr("H"), b=matchAbbr("B"), sc=NHL&&NHL.schedule&&NHL.schedule[h]; if(!sc) return null;
+  const now=Date.now();
+  const c=[...(sc.next||[]),...(sc.last||[])].filter(g=>g.opp===b&&g.id&&g.start&&Math.abs(new Date(g.start)-now)<36*3600e3)
+    .sort((x,y)=>Math.abs(new Date(x.start)-now)-Math.abs(new Date(y.start)-now));
+  return c[0]||null;
+}
+async function liveGet(path){
+  const r=await fetch(RELAY.replace(/\/$/,"")+path,{cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function liveResolveGame(){
+  const g=liveFindGame(); if(g) return g.id;
+  // Reserv: leta i dagens matcher
+  const s=await liveGet("/v1/score/now"), h=matchAbbr("H"), b=matchAbbr("B");
+  const m=(s.games||[]).find(x=>[x.homeTeam.abbrev,x.awayTeam.abbrev].sort().join()===[h,b].sort().join());
+  return m?m.id:null;
+}
+function livePill(){
+  if(!liveEl) return;
+  const s=LIVE.score; if(!s){ liveEl.hidden=true; return; }
+  liveEl.hidden=false;
+  const st=LIVE.state, p=s.period;
+  const per=st==="OFF"||st==="FINAL"?"Slut"+(s.ptype&&s.ptype!=="REG"?" ("+(s.ptype==="OT"?"ÖT":"str")+")":"")
+    : st==="FUT"||st==="PRE"?"Start "+seDate(s.startSe,true).split(" ").pop()
+    : s.inter?`Paus ${p?p+"→"+(p+1):""}` : `${s.ptype==="OT"?"ÖT":s.ptype==="SO"?"Straffar":"P"+p} ${s.clock||""}`;
+  liveEl.innerHTML=`<span class="ldot${st==="LIVE"||st==="CRIT"?" on":""}"></span><b>${esc(s.away)} ${s.as}–${s.hs} ${esc(s.home)}</b><span>${esc(per)}</span>`;
+  liveEl.classList.toggle("err",LIVE.err>2);
+}
+async function livePoll(){
+  clearTimeout(LIVE.timer);
+  let next=60000;
+  try{
+    if(!LIVE.gid) LIVE.gid=await liveResolveGame();
+    if(!LIVE.gid){ if(liveEl) liveEl.hidden=true; LIVE.timer=setTimeout(livePoll,600000); return; }
+    const d=await liveGet(`/v1/gamecenter/${LIVE.gid}/play-by-play`);
+    LIVE.err=0; LIVE.state=d.gameState;
+    LIVE.teams={[d.homeTeam.id]:d.homeTeam.abbrev,[d.awayTeam.id]:d.awayTeam.abbrev};
+    for(const r of d.rosterSpots||[]) LIVE.ppl[r.playerId]={no:String(r.sweaterNumber),name:`${r.firstName.default} ${r.lastName.default}`,teamId:r.teamId};
+    let startSe=""; try{ const t=new Date(d.startTimeUTC); startSe=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`; }catch(e){}
+    LIVE.score={home:d.homeTeam.abbrev,away:d.awayTeam.abbrev,hs:d.homeTeam.score??0,as:d.awayTeam.score??0,
+      period:(d.periodDescriptor||{}).number, ptype:(d.periodDescriptor||{}).periodType, clock:(d.clock||{}).timeRemaining,
+      inter:(d.clock||{}).inIntermission, startSe};
+    const tonight={}, fresh=[];
+    LIVE.goals=(d.plays||[]).filter(p=>p.typeDescKey==="goal"&&(p.periodDescriptor||{}).periodType!=="SO").map(p=>{
+      const x=p.details||{}, sc=LIVE.ppl[x.scoringPlayerId]||{}, side=liveSideOfTeam(x.eventOwnerTeamId);
+      tonight[x.scoringPlayerId]=(tonight[x.scoringPlayerId]||0)+1;
+      const home=LIVE.teams[x.eventOwnerTeamId]===d.homeTeam.abbrev, gl=LIVE.ppl[x.goalieInNetId];
+      const g={id:p.eventId, side, no:sc.no||"", name:sc.name||"", pid:x.scoringPlayerId,
+        period:(p.periodDescriptor||{}).number, ptype:(p.periodDescriptor||{}).periodType, time:p.timeInPeriod,
+        seasonTotal:x.scoringPlayerTotal, tonight:tonight[x.scoringPlayerId],
+        assists:[x.assist1PlayerId,x.assist2PlayerId].filter(Boolean).map(i=>LIVE.ppl[i]).filter(Boolean).map(a=>`#${a.no} ${splitName(a.name)[1]}`),
+        goalieNo:gl?gl.no:null, goalieName:gl?gl.name:"", empty:!x.goalieInNetId,
+        strength:strengthTxt(p.situationCode,home), shot:x.shotType||"", hs:x.homeScore, as:x.awayScore};
+      if(!LIVE.seen.has(p.eventId)){ LIVE.seen.add(p.eventId); if(LIVE.loaded) fresh.push(g); }
+      return g;
+    });
+    LIVE.loaded=true;
+    livePill();
+    if(fresh.length) openLiveGoal(fresh[fresh.length-1], true);
+    const st=d.gameState;
+    if(st==="LIVE"||st==="CRIT") next=10000;
+    else if(st==="OFF"||st==="FINAL") next=null;
+    else { const t=new Date(d.startTimeUTC)-Date.now(); next=t>3*3600e3?300000:60000; }
+  }catch(e){
+    LIVE.err++; livePill(); next=LIVE.err>5?60000:20000;
+    if(liveEl&&LIVE.err>2){ liveEl.hidden=false; liveEl.title="Live: ingen kontakt med reläet ("+e.message+")"; }
+  }
+  if(next) LIVE.timer=setTimeout(livePoll,next);
+}
+function liveGoalInfo(g){
+  const opp=g.side==="H"?"B":"H";
+  const s=LIVE.score||{};
+  return {...g, scoreTxt:`${s.away} ${g.as}–${g.hs} ${s.home}`};
+}
+function openLiveGoal(g, auto){
+  if(!g.side){ toast(`Mål: #${g.no} ${g.name}`); return; }
+  const t=DATA.teams[g.side], c=teamColor(t), opp=g.side==="H"?"B":"H";
+  if(g.goalieNo) goalieOverride[opp]=g.goalieNo;
+  const info=liveGoalInfo(g);
+  show(c, `<div class="chead"><span class="grab"></span><div class="bigno">${esc(g.no)}</div>
+      <div><div class="team">${auto?"Nytt mål":"Mål"} för ${esc(t.name)} · ${esc(info.scoreTxt)}</div><div class="cname">${esc(g.name)}</div>
+      <div class="meta">${esc(liveWhen(g))}${g.assists.length?" · Assist: "+esc(g.assists.join(", ")):" · Utan assist"}</div></div>
+      <button class="close" aria-label="Stäng">×</button></div>
+    <div class="cbody">${goalFactsHTML(g.side,g.no,g.name,true,info)||'<p class="empty-note">Ingen målfakta för spelaren (saknades i NHL-truppen vid bygget).</p>'}
+      <button class="gback" data-gcard="${g.side}${esc(g.no)}" data-gcside="${g.side}">Öppna hela spelarkortet ›</button>
+      <button class="gback" data-glist="1">Kvällens mål ›</button></div>`);
+  if(auto&&liveEl){ liveEl.classList.remove("flash"); void liveEl.offsetWidth; liveEl.classList.add("flash"); }
+}
+function liveWhen(g){ return `${g.ptype==="OT"?"ÖT":"P"+g.period} ${g.time}${g.strength?" "+g.strength:""}`; }
+function openLiveList(){
+  const rows=LIVE.goals.slice().reverse().map((g,i)=>`<button class="gb" style="--c:${g.side?teamColor(DATA.teams[g.side]):"#8b98a8"};width:100%;margin-bottom:6px" data-lgoal="${g.id}"><span class="n">${esc(g.no)}</span><span class="t"><b>${esc(g.name)}</b><small>${esc(liveWhen(g))} · ${g.as}–${g.hs}${g.tonight>1?` · ${ordSv(g.tonight)} målet i kväll`:""}</small></span></button>`).join("");
+  const s=LIVE.score||{};
+  show("#8b98a8", `<div class="chead"><span class="grab"></span><div><div class="team">Live</div><div class="cname">${esc(s.away||"")} ${s.as??""}–${s.hs??""} ${esc(s.home||"")}</div>
+    <div class="meta">${LIVE.goals.length} mål · uppdateras var 10:e sekund under matchen</div></div><button class="close" aria-label="Stäng">×</button></div>
+    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}</div>`);
+}
+cardEl.addEventListener("click",e=>{
+  if(e.target.closest("[data-glist]")) return openLiveList();
+  const lg=e.target.closest("[data-lgoal]"); if(lg){ const g=LIVE.goals.find(x=>String(x.id)===lg.dataset.lgoal); if(g) openLiveGoal(g,false); }
+});
+if(liveEl) liveEl.addEventListener("click",()=>LIVE.score&&openLiveList());
+if(RELAY && NHL) livePoll();
 function setView(v){
   if(v!=="match" && document.body.classList.contains("edit")) setEdit(false);
   document.getElementById("check").hidden = v!=="check"; if(v==="check") renderCheck();

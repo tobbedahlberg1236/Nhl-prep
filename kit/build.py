@@ -430,6 +430,12 @@ for f in sorted(glob.glob(os.path.join(fdir, "*.woff2"))):
     faces.append(f"@font-face{{font-family:'{fam}';font-weight:{m.group(3)};font-display:swap;"
                  f"src:url(data:font/woff2;base64,{b64}) format('woff2');unicode-range:{EXT if m.group(2)=='latin-ext' else LAT}}}")
 html = html.replace("/*__FONTS__*/", "".join(faces))
+# Adress till NHL-reläet (Cloudflare Worker) för live-läget; tom = live-läget av
+_relay = os.path.join(os.path.dirname(os.path.abspath(tpl)), "relay.txt")
+RELAY = open(_relay, encoding="utf-8").read().strip() if os.path.exists(_relay) else ""
+if not re.match(r"^https://[\w.-]+(:\d+)?$|^http://(localhost|127\.0\.0\.1)(:\d+)?$|^$", RELAY):
+    RELAY = ""
+html = html.replace('/*__RELAY__*/""', json.dumps(RELAY))
 blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 html = html.replace("/*__DATA__*/null", blob).replace("__TITLE__", f"{home} – {away}")
 open(out, "w", encoding="utf-8").write(html)
