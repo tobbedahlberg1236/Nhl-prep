@@ -440,22 +440,26 @@ def nhl_data():
                 prev = json.load(open(cache, encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 prev = {}
-            items = [(f"{t}|{p['no']}", p["name"], p.get("flag") == "SE")
-                     for t in (home, away) for p in (rosters.get(t) or {}).get("players", []) if p.get("name")]
-            old = {k: v for k, v in (prev.get("pnews") or {}).items() if k.split("|")[0] in (home, away)}
+            per_team = [[(f"{t}|{p['no']}", p["name"], p.get("flag") == "SE")
+                         for p in (rosters.get(t) or {}).get("players", []) if p.get("name")] for t in (home, away)]
+            # Varannan spelare från vardera lag, så att båda lagen får rubriker även om Google säger stopp halvvägs
+            items = [x for pair in __import__("itertools").zip_longest(*per_team) for x in pair if x]
+            keys = {k for k, _, _ in items}
+            old = {k: v for k, v in (prev.get("pnews") or {}).items() if k in keys}
             now = datetime.datetime.now(ZoneInfo("Europe/Stockholm"))
             try:
                 age = (now - datetime.datetime.fromisoformat(prev.get("pnewsAt", ""))).total_seconds()
             except Exception:  # noqa: BLE001
                 age = 1e9
-            if old and age < 3 * 3600 and len(old) >= len(items) // 2:
-                d["pnews"], d["pnewsAt"] = old, prev["pnewsAt"]
-            else:
-                pn = nd.player_news(items) if items else {}
-                d["pnews"] = {**old, **pn}
-                d["pnewsAt"] = now.isoformat(timespec="minutes") if len(pn) >= len(items) // 2 else prev.get("pnewsAt", "")
-                if items and len(pn) < len(items) // 2:
-                    err.append(f"Spelarnyheter: bara {len(pn)} av {len(items)} spelare hämtade (sparade rubriker används för resten)")
+            # Färskt (under 3 timmar): hämta bara spelare som saknas. Äldre: hämta om alla.
+            todo = [x for x in items if x[0] not in old] if age < 3 * 3600 else items
+            pn = nd.player_news(todo) if todo else {}
+            d["pnews"] = {**old, **pn}
+            # Ny 3-timmarsperiod startar när en omgång har kommit igång; spelare som inte hanns med tas vid nästa bygge
+            d["pnewsAt"] = now.isoformat(timespec="minutes") if (age >= 3 * 3600 and pn) else prev.get("pnewsAt", "")
+            miss = len(keys) - len(d["pnews"])
+            if miss:
+                err.append(f"Spelarnyheter: {miss} av {len(keys)} spelare saknar rubriker ännu – hämtas vid nästa bygge")
         except Exception as e:  # noqa: BLE001
             err.append(f"Spelarnyheter: {e}")
     if d and d.get("match"):
