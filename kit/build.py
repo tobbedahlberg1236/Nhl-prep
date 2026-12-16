@@ -432,6 +432,32 @@ def nhl_data():
         d, err = nd.fetch(home, away, fh, fb)
     except Exception as e:  # noqa: BLE001
         d, err = None, [f"{type(e).__name__}: {e}"]
+    # Spelarnyheter (Google News, senaste 30 dagarna) för båda lagens spelare i arket.
+    # Hämtas högst var tredje timme; däremellan (och om Google säger stopp) används sparade rubriker.
+    if d is not None:
+        try:
+            try:
+                prev = json.load(open(cache, encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                prev = {}
+            items = [(f"{t}|{p['no']}", p["name"], p.get("flag") == "SE")
+                     for t in (home, away) for p in (rosters.get(t) or {}).get("players", []) if p.get("name")]
+            old = {k: v for k, v in (prev.get("pnews") or {}).items() if k.split("|")[0] in (home, away)}
+            now = datetime.datetime.now(ZoneInfo("Europe/Stockholm"))
+            try:
+                age = (now - datetime.datetime.fromisoformat(prev.get("pnewsAt", ""))).total_seconds()
+            except Exception:  # noqa: BLE001
+                age = 1e9
+            if old and age < 3 * 3600 and len(old) >= len(items) // 2:
+                d["pnews"], d["pnewsAt"] = old, prev["pnewsAt"]
+            else:
+                pn = nd.player_news(items) if items else {}
+                d["pnews"] = {**old, **pn}
+                d["pnewsAt"] = now.isoformat(timespec="minutes") if len(pn) >= len(items) // 2 else prev.get("pnewsAt", "")
+                if items and len(pn) < len(items) // 2:
+                    err.append(f"Spelarnyheter: bara {len(pn)} av {len(items)} spelare hämtade (sparade rubriker används för resten)")
+        except Exception as e:  # noqa: BLE001
+            err.append(f"Spelarnyheter: {e}")
     if d and d.get("match"):
         try:
             json.dump(d, open(cache, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -446,8 +472,13 @@ def nhl_data():
             d = c
         elif m:
             d["match"] = m
+        if d is not c:
+            for k in ("game", "pnews", "pnewsAt"):
+                if k not in d and k in c:
+                    d[k] = c[k]
         if m and {m.get("home"), m.get("away")} != {fh, fb} and fh and fb:
             d.pop("match", None)
+            d.pop("game", None)
             err.append(f"Sparade målfakta gäller {m.get('home')}–{m.get('away')}, inte {fh}–{fb}")
         return d, err, "cache"
     except Exception:  # noqa: BLE001
@@ -455,10 +486,45 @@ def nhl_data():
 
 NHL, NHL_ERR, NHL_SRC = nhl_data()
 
+# --- Tröjnummer: jämför arkets nummer med NHL:s aktuella trupp ---
+def number_fix():
+    out, notes = {}, []
+    m = (NHL or {}).get("match") or {}
+    nums = m.get("numbers") or {}
+    for side, team in (("H", home), ("B", away)):
+        nl = nums.get(m.get("home" if side == "H" else "away"), [])
+        if not nl:
+            continue
+        full = {fold_name(n): no for no, n, _ in nl}
+        lastn = {}
+        for no, n, _ in nl:
+            f = fold_name(n).split(" ")
+            lastn.setdefault((f[-1], f[0][:1]), []).append(no)
+        for p in (rosters.get(team) or {}).get("players", []):
+            f = fold_name(p["name"])
+            nhl = full.get(f)
+            if nhl is None:
+                cand = lastn.get((f.split(" ")[-1], f[:1]), [])
+                nhl = cand[0] if len(cand) == 1 else None
+            if nhl and nhl != p["no"]:
+                out.setdefault(team, {})[p["no"]] = nhl
+                notes.append(f"{team} #{p['no']} {p['name']} → #{nhl}")
+    return out, notes
+
+try:
+    NUMFIX, NUM_NOTES = number_fix()
+except Exception as e:  # noqa: BLE001
+    NUMFIX, NUM_NOTES = {}, []
+
 try:
     CHECKS = checks()
 except Exception as e:
     CHECKS = [{"level": "warn", "title": "Automatisk kontroll kunde inte köras", "detail": str(e)[:200]}]
+if NUM_NOTES:
+    CHECKS.append({"level": "warn", "title": f"Nytt nummer enligt NHL ({len(NUM_NOTES)} spelare)",
+                   "detail": "; ".join(NUM_NOTES) + ". Sidan visar det nya numret med det gamla överstruket. Rätta i arket när du hinner."})
+elif NHL and (NHL.get("match") or {}).get("numbers"):
+    CHECKS.append({"level": "ok", "title": "Tröjnummer stämmer med NHL:s trupper"})
 if not NHL:
     CHECKS.append({"level": "warn", "title": "NHL-data kunde inte hämtas – fliken Form & schema och målfakta saknas",
                    "detail": "; ".join(NHL_ERR)[:300]})
@@ -479,6 +545,7 @@ data = {
     "cards": cards,
     "h2h": h2h(),
     "rosters": rosters,
+    "numfix": NUMFIX,
     "nhl": NHL,
     "myTeams": [s(wb["Lagfakta"].cell(r, 1).value) for r in range(4, wb["Lagfakta"].max_row + 1) if s(wb["Lagfakta"].cell(r, 1).value)],
 }

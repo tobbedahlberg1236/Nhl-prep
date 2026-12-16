@@ -397,6 +397,39 @@ body.edit .toast{bottom:auto;top:58px}
 .vframe{position:relative;aspect-ratio:16/9;background:#000}
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vnote{color:var(--muted);font-size:12px;padding:8px 16px}
+
+/* Nummerpenna */
+.no s.ono,.bigno s.ono,.n s.ono,.bn s.ono{display:block;font-size:.45em;line-height:1;opacity:.55;text-decoration:line-through;text-decoration-thickness:2px}
+.nno{display:block}
+.nno.auto{color:var(--gold,#e8b84a)}
+body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,var(--c) 60%,transparent);outline-offset:2px;border-radius:4px}
+.nrpop{position:fixed;z-index:80;min-width:250px;max-width:320px;background:var(--panel,#16202c);color:var(--text);border:1px solid var(--line,#2a3644);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.nrpop[hidden]{display:none}
+.nrh{font-weight:700;margin-bottom:8px}
+.nrrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.nrold{color:var(--muted);font-size:13px;text-decoration:line-through}
+.nrpop input{width:70px;font:800 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;padding:6px;border-radius:8px;border:1px solid var(--line,#2a3644);background:transparent;color:inherit}
+.nrb{display:flex;flex-wrap:wrap;gap:6px}
+.nrb button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#2a3644);background:transparent;color:inherit;cursor:pointer}
+.nrb button.on{background:var(--gold,#e8b84a);color:#111;border-color:transparent;font-weight:700}
+.nrnote{margin-top:8px;font-size:12px;color:var(--muted)}
+/* Research och spelarrubriker */
+.rlinks{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rlinks h3{width:100%;margin:0 0 2px}
+.rlinks a{font-size:13px;padding:5px 9px;border-radius:999px;border:1px solid var(--line,#2a3644);color:inherit;text-decoration:none;white-space:nowrap}
+.rlinks a:hover{border-color:var(--c)}
+.pnews{margin-top:14px}
+.pnews h3{margin:0 0 6px}
+.pnews a{display:block;padding:7px 0;border-top:1px solid var(--line,#2a3644);color:inherit;text-decoration:none}
+.pnews a b{display:block;font-weight:600;line-height:1.3}
+.pnews a small{color:var(--muted);font-size:12px}
+.pnews a:hover b{text-decoration:underline}
+/* Matchinfo */
+.mibox{border:1px solid var(--line,#2a3644);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.mih{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mih h3{margin:0}
+.mibox dl.kv{margin:0}
+.cbody .mibox{margin-top:14px}
 </style>
 </head>
 <body>
@@ -443,6 +476,61 @@ const teamColor = t => COLORS[(t.facts&&t.facts.abbr)||NAME2ABBR[t.name]] || "#8
 
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const flag = cc => cc && cc.length===2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65)) : "";
+
+/* ---- Nummerpenna: nya tröjnummer (egna ändringar sparas på enheten, NHL-förslag från bygget) ---- */
+var NR={}; try{ NR=JSON.parse(localStorage.getItem("prep-nr")||"{}")||{}; }catch(e){ NR={}; }
+function saveNr(){ try{ localStorage.setItem("prep-nr",JSON.stringify(NR)); }catch(e){} }
+function sideTeam(side){ return DATA&&DATA.teams[side]?DATA.teams[side].name:""; }
+function numInfo(team,no){
+  no=String(no??""); const man=(NR[team]||{})[no];
+  if(man) return {cur:man, old:no, src:"man"};
+  const a=(((DATA&&DATA.numfix)||{})[team]||{})[no];
+  if(man==="" || !a) return {cur:no, old:"", src:"", nhl:a||""};
+  return {cur:a, old:no, src:"nhl", nhl:a};
+}
+const curNo=(side,no)=>numInfo(sideTeam(side),no).cur;
+function noHTML(team,no){ const i=numInfo(team,no); if(!i.old) return esc(no);
+  return `<s class="ono">${esc(i.old)}</s><span class="nno${i.src==="nhl"?" auto":""}" title="${i.src==="nhl"?"Nytt nummer enligt NHL":"Ditt nya nummer"}">${esc(i.cur)}</span>`; }
+
+/* ---- Researchlänkar ---- */
+const BEAT={ANA:["OC Register","ocregister.com"],BOS:["Boston Globe","bostonglobe.com"],BUF:["Buffalo News","buffalonews.com"],CGY:["Calgary Herald","calgaryherald.com"],
+ CAR:["News & Observer","newsobserver.com"],CHI:["Chicago Sun-Times","suntimes.com"],COL:["Denver Post","denverpost.com"],CBJ:["Columbus Dispatch","dispatch.com"],
+ DAL:["Dallas Morning News","dallasnews.com"],DET:["Detroit Free Press","freep.com"],EDM:["Edmonton Journal","edmontonjournal.com"],FLA:["Miami Herald","miamiherald.com"],
+ LAK:["LA Times","latimes.com"],MIN:["Star Tribune","startribune.com"],MTL:["Montreal Gazette","montrealgazette.com"],NSH:["Tennessean","tennessean.com"],
+ NJD:["NorthJersey.com","northjersey.com"],NYI:["Newsday","newsday.com"],NYR:["New York Post","nypost.com"],OTT:["Ottawa Sun","ottawasun.com"],
+ PHI:["Philadelphia Inquirer","inquirer.com"],PIT:["Post-Gazette","post-gazette.com"],SJS:["Mercury News","mercurynews.com"],SEA:["Seattle Times","seattletimes.com"],
+ STL:["St. Louis Post-Dispatch","stltoday.com"],TBL:["Tampa Bay Times","tampabay.com"],TOR:["Toronto Star","thestar.com"],UTA:["Salt Lake Tribune","sltrib.com"],
+ VAN:["The Province","theprovince.com"],VGK:["Las Vegas Review-Journal","reviewjournal.com"],WSH:["Washington Post","washingtonpost.com"],WPG:["Winnipeg Free Press","winnipegfreepress.com"]};
+const gq=(q,extra)=>"https://www.google.com/search?q="+encodeURIComponent(q)+(extra||"");
+const NEWS30="&tbm=nws&tbs=qdr:m";
+function researchHTML(name,ab,cc,pid){
+  if(!name) return "";
+  const q=`"${name}"`, tn=(typeof TEAMS!=="undefined"&&TEAMS[ab])?TEAMS[ab][0]:"", nick=tn.split(" ").pop(), b=BEAT[ab];
+  const L=[["Nyheter 30 d",gq(`${q} ${nick}`,NEWS30)],["Citat",gq(`${q} (said OR says OR "told")`,NEWS30)],
+    ["NHL.com",pid?`https://www.nhl.com/player/${pid}`:gq(`${q} site:nhl.com`)],
+    ["EliteProspects","https://www.eliteprospects.com/search/player?q="+encodeURIComponent(name)],
+    ["Hockey-Reference","https://www.hockey-reference.com/search/search.fcgi?search="+encodeURIComponent(name)],
+    ["PuckPedia",gq(`${q} site:puckpedia.com`)],["Daily Faceoff",gq(`${q} site:dailyfaceoff.com`,NEWS30)],
+    ["The Athletic",gq(`${q} site:nytimes.com/athletic`,NEWS30)]];
+  if(b) L.push([b[0],gq(`${q} site:${b[1]}`,NEWS30)]);
+  if(cc==="SE") L.push(["Svensk media",gq(q+" hockey",NEWS30+"&hl=sv&gl=se&lr=lang_sv")]);
+  return `<div class="rlinks"><h3>Research</h3>${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
+}
+function teamResearchHTML(ab){
+  const t=(typeof TEAMS!=="undefined"&&TEAMS[ab])||null; if(!t) return "";
+  const q=`"${t[0]}"`, b=BEAT[ab];
+  const L=[["Nyheter 30 d",gq(q,NEWS30)],["Citat tränaren",gq(`${q} coach (said OR says)`,NEWS30)],["Skador",gq(`${q} injury`,NEWS30)],
+    ["Daily Faceoff – kedjor",`https://www.dailyfaceoff.com/teams/${t[3]}/line-combinations`],["PuckPedia – lönetak",gq(`${t[0]} site:puckpedia.com`)],
+    ["NHL.com",`https://www.nhl.com/${t[1]}/`],["Hockey-Reference",gq(`${t[0]} site:hockey-reference.com`)]];
+  if(b) L.push([b[0],gq(`${t[1]} site:${b[1]}`,NEWS30)]);
+  return `<div class="rlinks"><h3>Research</h3>${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
+}
+/* ---- Spelarnas rubriker (Google News, hämtade vid bygget) ---- */
+function pnewsOf(team,no){ const N=(DATA&&DATA.nhl&&DATA.nhl.pnews)||{}; return N[team+"|"+no]||[]; }
+function pnewsHTML(team,no){
+  const it=pnewsOf(team,no); if(!it.length) return "";
+  return `<div class="pnews"><h3>Senaste rubriker <span class="sm">· 30 dagar</span></h3>${it.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><small>${esc(x.s)}${x.d?" · "+esc(+x.d.slice(8,10)+"/"+(+x.d.slice(5,7))):""}${x.sv?" · 🇸🇪":""}</small></a>`).join("")}</div>`;
+}
 
 function fmtStat(s){
   if(!s) return "";
@@ -494,7 +582,7 @@ function tileHTML(p, side, short, gi, si, spos){
   return `<div class="tile${start?" start":""}" data-key="${esc(p.key)}" data-side="${side}" data-no="${esc(p.no)}"${at}>
     ${/målv/i.test(pos)||/start|reserv/i.test(pos)?`<span class="pos">${start?"START":"RESERV"}</span>`:""}
     ${flagDot(flagsOfFields((DATA.cards[p.key]||{}).fields))}
-    <div class="no">${esc(p.no)}</div>
+    <div class="no" data-nr="${side}|${esc(p.no)}">${noHTML(sideTeam(side),p.no)}</div>
     <div class="info">
       <div class="fnl"><span class="flag">${flag(p.flag)}</span>${esc(fn)}${pAge}</div>
       <div class="nm"><span class="ln">${esc(ln)}</span></div>
@@ -563,7 +651,7 @@ function teamHTML(side){
   });
   const bl=benchOf(side);
   const bench=`<div class="bench" data-side="${side}" data-bench="1"><h4>Utanför uppställningen – dra in en spelare, eller dra ut hit</h4><div class="bl">${
-    bl.length?bl.map(p=>{const [fn,ln]=splitName(p.name);return `<div class="bchip" data-side="${side}" data-bno="${esc(p.no)}" data-no="${esc(p.no)}"><span class="n">${esc(p.no)}</span><b>${esc(ln||fn)}</b><small>${p.grp==="G"?"MV":p.grp==="D"?"B":"F"}</small></div>`;}).join("")
+    bl.length?bl.map(p=>{const [fn,ln]=splitName(p.name);return `<div class="bchip" data-side="${side}" data-bno="${esc(p.no)}" data-no="${esc(p.no)}"><span class="n">${esc(curNo(side,p.no))}</span><b>${esc(ln||fn)}</b><small>${p.grp==="G"?"MV":p.grp==="D"?"B":"F"}</small></div>`;}).join("")
       :'<span class="none">Inga fler spelare i truppen.</span>'}</div></div>`;
   const edited=isEdited(side)?`<div class="edited">Ändrad här<button data-reset="${side}">Återställ</button></div>`:"";
   const sub=[coach?`Tränare <b>${esc(coach)}</b>`:"", esc((t.standing||"").split(/\s+·\s+L\d/)[0])].filter(Boolean).join("<br>");
@@ -618,8 +706,10 @@ function openPlayer(key, side){
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
   body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
   if(!card.fields) body=goalFactsHTML(side,p.no||card.no,name)+`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
+  { const pno=p.no||card.no||"", np=NHL&&NHL.match?nhlP(side,pno,name):null;
+    body+=pnewsHTML(t.name,pno)+researchHTML(name||(rp&&rp.name),matchAbbr(side),p.flag||(rp&&rp.flag),np&&np.id); }
   show(c, `<div class="chead"><span class="grab"></span>
-      <div class="bigno">${esc(p.no||card.no||"")}</div>
+      <div class="bigno">${noHTML(t.name,p.no||card.no||"")}</div>
       <div><div class="team">${esc(t.name)} ${flag(p.flag)}</div>
         <div class="cname">${esc(name)}</div>
         ${card.pron?`<div class="pron">[${esc(card.pron)}]</div>`:""}
@@ -644,7 +734,7 @@ function openTeam(side){
       ${sec("Tränaren",f.coach)}${sec("General manager",f.gm)}
       ${sec("Klubbens historia",f.history,true)}${sec("Titlar",f.titles)}${sec("Pensionerade tröjor",f.retired)}
     </div>${(()=>{const ab=f.abbr||NAME2ABBR[t.name]; const it=itemsFor(ab).slice(0,4);
-      return it.length?`<div class="nsec">Senaste nytt</div>${it.map(itemHTML).join("")}`:"";})()}`;
+      return it.length?`<div class="nsec">Senaste nytt</div>${it.map(itemHTML).join("")}`:"";})()}${teamResearchHTML(f.abbr||NAME2ABBR[t.name])}`;
   show(c, `<div class="chead"><span class="grab"></span>
       <div><div class="team">Lagkort</div><div class="cname">${esc(t.name)}</div>
       ${t.standing?`<div class="meta">${esc(t.standing)}</div>`:""}</div>
@@ -760,8 +850,47 @@ cardEl.addEventListener("touchend",e=>{ if(y0===null) return; const dy=e.changed
 /* ---- Dra och släpp ---- */
 const editBtn=document.getElementById("edit");
 function setEdit(on){ document.body.classList.toggle("edit",on); editBtn.classList.toggle("on",on); editBtn.textContent=on?"✓ Klar":"✎ Kedjor";
-  if(on) toast("Dra en spelare till en annan plats för att byta. Spelare utanför uppställningen ligger under respektive lag."); }
+  if(on) toast("Dra en spelare till en annan plats för att byta. Tryck på ett tröjnummer för att skriva ett nytt. Spelare utanför uppställningen ligger under respektive lag."); }
 editBtn.addEventListener("click",()=>{ if(document.getElementById("board").hidden) setView("match"); setEdit(!document.body.classList.contains("edit")); });
+/* ---- Nummerpenna: i redigeringsläget, tryck på ett tröjnummer ---- */
+const nrPop=document.createElement("div"); nrPop.className="nrpop"; nrPop.hidden=true; document.body.appendChild(nrPop);
+let nrCur=null;
+function nrOpen(side,no,anchor){
+  const team=sideTeam(side), i=numInfo(team,no), p=lookup(side,no)||{name:""};
+  nrCur={team,no,nhl:i.nhl};
+  nrPop.innerHTML=`<div class="nrh">Nytt nummer – ${esc(p.name)}</div>
+    <div class="nrrow"><span class="nrold">#${esc(no)} i arket</span><input id="nrin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${i.old?esc(i.cur):""}" placeholder="nr"></div>
+    <div class="nrb"><button data-nr-save="1" class="on">Spara</button>${i.nhl&&i.cur!==i.nhl?`<button data-nr-nhl="1">NHL: #${esc(i.nhl)}</button>`:""}${i.old?`<button data-nr-reset="1">Arkets #${esc(no)}</button>`:""}<button data-nr-cancel="1">Avbryt</button></div>
+    ${i.src==="nhl"?'<div class="nrnote">NHL:s trupp har ett annat nummer – därför visas det redan.</div>':""}`;
+  nrPop.hidden=false;
+  const r=anchor.getBoundingClientRect(), w=nrPop.offsetWidth, h=nrPop.offsetHeight;
+  nrPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";
+  nrPop.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+"px";
+  const inp=nrPop.querySelector("#nrin"); inp.focus(); inp.select();
+}
+function nrClose(){ nrPop.hidden=true; nrCur=null; }
+function nrSet(v){
+  if(!nrCur) return; const {team,no,nhl}=nrCur; NR[team]=NR[team]||{};
+  if(v===null){ if(nhl) NR[team][no]=""; else delete NR[team][no]; }   // tillbaka till arkets nummer
+  else if(v===no) { if(nhl) NR[team][no]=""; else delete NR[team][no]; }
+  else NR[team][no]=v;
+  if(!Object.keys(NR[team]).length) delete NR[team];
+  saveNr(); nrClose(); render(); toast(v&&v!==no?`#${no} visas nu som #${v} (sparat på den här enheten).`:`#${no} visas som i arket.`);
+}
+nrPop.addEventListener("click",e=>{
+  if(e.target.closest("[data-nr-save]")){ const v=(nrPop.querySelector("#nrin").value||"").replace(/\D/g,"").slice(0,2); return v?nrSet(v):nrSet(null); }
+  if(e.target.closest("[data-nr-nhl]")) return nrSet(nrCur.nhl);
+  if(e.target.closest("[data-nr-reset]")) return nrSet(null);
+  if(e.target.closest("[data-nr-cancel]")) return nrClose();
+});
+nrPop.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); nrPop.querySelector("[data-nr-save]").click(); } if(e.key==="Escape"){ e.stopPropagation(); nrClose(); } });
+document.addEventListener("click",e=>{
+  if(!nrPop.hidden && !nrPop.contains(e.target)){ const n=e.target.closest(".tile .no[data-nr]"); if(!n){ nrClose(); } }
+  if(!document.body.classList.contains("edit") || eatClick) return;
+  const n=e.target.closest(".tile .no[data-nr]"); if(!n) return;
+  e.stopPropagation(); e.preventDefault();
+  const [side,no]=n.dataset.nr.split("|"); nrOpen(side,no,n);
+},true);
 let drag=null, eatClick=false;
 function dropAt(x,y,side){
   const el=document.elementFromPoint(x,y); if(!el) return null;
@@ -849,7 +978,7 @@ function rosterPlayer(p,c){
   const awards=[p.awards,p.indAwards?("Individuellt: "+p.indAwards):""].filter(Boolean).join(" | ");
   const slot=p.slot?`<span class="slot">${esc(p.slot)}</span>`:(curRoster===DATA.teams.H.name||curRoster===DATA.teams.B.name?`<span class="slot no">UTANFÖR</span>`:"");
   return `<div class="pl${(!p.slot&&(curRoster===DATA.teams.H.name||curRoster===DATA.teams.B.name))?" out":""}">
-    <div><div class="hd"><div class="bn">${esc(p.no)}</div><div>
+    <div><div class="hd"><div class="bn">${noHTML(curRoster,p.no)}</div><div>
       <div class="nmx"><span class="fn">${flag(p.flag)} ${esc(fn)}</span>${esc(ln)}${slot}</div>
       ${p.pron?`<div class="pr">[${esc(p.pron)}]</div>`:""}
       <div class="mt">${esc(meta)}${kv.map(([k,v])=>`<br>${k}: <b>${esc(v)}</b>`).join("")}</div>
@@ -880,7 +1009,7 @@ function renderRoster(){
     const stat=p.grp==="G"?(p.gp?`${p.gp} m`:""):(p.gp!==""?`${p.gp} m · <b>${p.g||0}+${p.a||0}=${p.tp||0}</b>`:"");
     const slot=p.slot?`<span class="slot">${esc(p.slot)}</span>`:(isMatch?`<span class="slot no">UTANFÖR</span>`:"");
     return `<div class="rr${p.grp==="G"?" g":""}${isMatch&&!p.slot?" out":""}" data-no="${esc(p.no)}">
-      <div class="n">${esc(p.no)}</div>
+      <div class="n">${noHTML(curRoster,p.no)}</div>
       <div class="nm2">${flag(p.flag)} ${esc(fn)}<b>${esc(ln)}</b></div>
       <div class="rt">${slot}<br>${esc(pos)}${p.age?" · "+esc(p.age)+" år":""}${stat?" · "+stat:""}</div></div>`; };
   const grp=(g,title)=>{const list=ps.filter(p=>p.grp===g); return list.length?`<div class="rsec">${title}<small>${list.length} spelare</small></div><div class="rl">${list.map(row).join("")}</div>`:"";};
@@ -907,7 +1036,7 @@ function openRosterCard(team,no){
   const awards=[p.awards?"Utmärkelser: "+p.awards:"", p.indAwards?"Individuellt: "+p.indAwards:""].filter(Boolean).join("\n");
   const sec=(k,v,wide)=>v?`<div class="sec${wide?" wide":""}"><h3>${esc(k)}</h3>${ul(v)}</div>`:"";
   show(c, `<div class="chead"><span class="grab"></span>
-      <div class="bigno">${esc(p.no)}</div>
+      <div class="bigno">${noHTML(team,p.no)}</div>
       <div><div class="team">${esc(team)} ${flag(p.flag)}</div>
         <div class="cname">${esc(p.name)}</div>
         ${p.pron?`<div class="pron">[${esc(p.pron)}]</div>`:""}
@@ -919,7 +1048,7 @@ function openRosterCard(team,no){
     <div class="cbody">${side?goalFactsHTML(side,p.no,p.name):""}${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
       ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
-    </div></div>`);
+    </div>${pnewsHTML(team,p.no)}${researchHTML(p.name,teamAbbr(team),p.flag,(()=>{const n=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null;return n&&n.id;})())}</div>`);
 }
 /* ---------- HEAD-TO-HEAD ---------- */
 const PCT=/procent|powerplay|boxplay|tekning/i;
@@ -1011,6 +1140,14 @@ function renderNewsSide(){
   for(const [d,abs] of Object.entries(DIVS)){ h+=`<h4>${d}</h4>`+abs.map(a=>b(a,TEAMS[a][0],COLORS[a])).join(""); }
   document.getElementById("nside").innerHTML=h;
 }
+function playerNewsTab(ab){
+  const side=["H","B"].find(x=>matchAbbr(x)===ab); if(!side) return "";
+  const team=sideTeam(side), all=[];
+  for(const p of rosterOf(side)) for(const x of pnewsOf(team,p.no)) all.push({x,p});
+  if(!all.length) return "";
+  const seen=new Set(), rows=all.sort((a,b)=>(b.x.d||"").localeCompare(a.x.d||"")).filter(r=>!seen.has(r.x.u)&&seen.add(r.x.u)).slice(0,15);
+  return `<div class="nsec">Spelarnas rubriker · 30 dagar</div><div class="pnews">${rows.map(({x,p})=>`<a href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><small>#${esc(curNo(side,p.no))} ${esc(p.name)} · ${esc(x.s)}${x.d?" · "+esc(+x.d.slice(8,10)+"/"+(+x.d.slice(5,7))):""}</small></a>`).join("")}</div>`;
+}
 function renderNewsMain(){
   const k=curNews, isL=k==="LIGA", c=isL?"var(--gold)":COLORS[k];
   const items=itemsFor(k);
@@ -1019,6 +1156,7 @@ function renderNewsMain(){
   document.getElementById("nmain").innerHTML=`<div class="nhead" style="--c:${c}"><h2>${isL?"Ligan":esc(TEAMS[k][0])}</h2><span class="meta">${upd}</span></div>
     <div class="nsec">Senaste nytt</div>
     ${items.length?items.map(itemHTML).join(""):`<p class="empty-note">Inga rubriker för ${isL?"ligan":"laget"} just nu.</p>`}
+    ${playerNewsTab(k)}
     <div class="nsec">Källor</div>${linksHTML(isL?LEAGUE_LINKS:teamLinks(k).concat(extra.map(s=>[s.name,s.url])))}`;
   document.getElementById("nmain").scrollTop=0;
 }
@@ -1111,7 +1249,8 @@ function renderForm(){
     const order=["Atlantic","Metropolitan","Central","Pacific"].sort((a,b)=>(mine.includes(b)?1:0)-(mine.includes(a)?1:0));
     body=order.filter(k=>g[k]).map(k=>`<div class="fgrp">${k}</div>${formTable(g[k],3)}`).join(""); }
   const chip=(m,t)=>`<button class="chip${formMode===m?" on":""}" data-fm="${m}">${t}</button>`;
-  el.innerHTML=`<div class="wrap"><div class="fmatch">${fteamHTML("H")}${fteamHTML("B")}</div>
+  if(miSoon()) miLoad();
+  el.innerHTML=`<div class="wrap">${miSoon()?matchInfoHTML():""}<div class="fmatch">${fteamHTML("H")}${fteamHTML("B")}</div>
     <div class="ftools">${chip("div","Division")}${chip("conf","Konferens")}${chip("league","Hela ligan")}<span class="note">NHL-data hämtad ${esc(NHL.fetched||"")} · klicka på ett lag för hela formen och schemat</span></div>
     ${body}</div>`;
 }
@@ -1127,6 +1266,7 @@ function nhlP(side,no,name,pid){
   if(pid){ const byId=Object.values(P).find(p=>p.id===pid); return byId||null; }
   // Arket kan ha lagen i omvänd ordning mot NHL-hämtningen: matcha via förkortning
   const want=matchAbbr(side);
+  if(no!=null&&no!=="") no=curNo(side,no);
   const cand=Object.values(P).filter(p=>!want||p.team===want);
   return cand.find(p=>p.no===String(no)&&(!name||foldN(p.name).split(" ").pop()===foldN(name).split(" ").pop()))
       || (name&&cand.find(p=>foldN(p.name)===foldN(name)))
@@ -1158,7 +1298,7 @@ function goalFactsHTML(side,no,name,big,live){
   const liveLine = live ? `<div class="sm">${[live.goalieNo?`Målvakt: #${esc(live.goalieNo)} ${esc(live.goalieName)}`:live.empty?"I tom kasse":"", live.shot?"Skott: "+esc(live.shot):""].filter(Boolean).join(" · ")}</div>` : "";
   const p=NHL&&NHL.match?nhlP(side,no,name,live&&live.pid):null;
   if(!p) return live ? `<div class="gf"><h3>Målfakta</h3>${live.seasonTotal?`<div class="big">Säsongens <b>${ordSv(live.seasonTotal)} mål</b>${live.tonight>1?` · ${ordSv(live.tonight)} i kväll`:""}</div>`:""}${liveLine}</div>` : "";
-  const mates=p.mates||[], gNo=live&&live.goalieNo ? live.goalieNo : oppGoalie(side);
+  const mates=p.mates||[], gNo=live&&live.goalieNo ? live.goalieNo : curNo(side==="H"?"B":"H",oppGoalie(side));
   const vsG=mates.find(m=>m.pos==="G"&&m.no===String(gNo));
   const withTxt=w=>w.map(x=>`${esc(x.team)} ${esc(x.seasons)}`).join(", ");
   let html="";
@@ -1199,11 +1339,11 @@ function goalPickHTML(){
     const t=DATA.teams[side], c=teamColor(t), opp=side==="H"?"B":"H";
     const gs=sideGoalies(opp);
     const cur=oppGoalie(side);
-    const gk=gs.length?`<div class="gk">Skjuter på: ${gs.map(g=>`<button data-gk="${opp}" data-gno="${esc(g.no)}" class="${g.no===cur?"on":""}">#${esc(g.no)} ${esc(splitName(g.name)[1])}</button>`).join("")}</div>`:"";
+    const gk=gs.length?`<div class="gk">Skjuter på: ${gs.map(g=>`<button data-gk="${opp}" data-gno="${esc(g.no)}" class="${g.no===cur?"on":""}">#${esc(curNo(opp,g.no))} ${esc(splitName(g.name)[1])}</button>`).join("")}</div>`:"";
     const {list:ps, fromNhl}=sideSkaters(side);
-    const btn=p=>{ const n=nhlP(side,p.no,p.name), since=n&&n.since, isMate=n&&(n.mates||[]).some(m=>m.pos==="G"&&m.no===String(cur));
+    const btn=p=>{ const n=nhlP(side,p.no,p.name), since=n&&n.since, isMate=n&&(n.mates||[]).some(m=>m.pos==="G"&&m.no===String(curNo(opp,cur)));
       const sub=!n?"":n.careerGoals===0?"inget NHL-mål":since===0?"mål senast":`${since} utan mål`;
-      return `<button class="gb${since>=10?" dry":""}${isMate?" mate":""}" data-gside="${side}" data-gno="${esc(p.no)}" data-gname="${esc(p.name)}"><span class="n">${esc(p.no)}</span><span class="t"><b>${esc(splitName(p.name)[1])}</b><small>${esc(sub)}</small></span></button>`; };
+      return `<button class="gb${since>=10?" dry":""}${isMate?" mate":""}" data-gside="${side}" data-gno="${esc(p.no)}" data-gname="${esc(p.name)}"><span class="n">${esc(fromNhl?p.no:curNo(side,p.no))}</span><span class="t"><b>${esc(splitName(p.name)[1])}</b><small>${esc(sub)}</small></span></button>`; };
     return `<div style="--c:${c}"><h4>${esc(t.name)}</h4>${gk}${fromNhl?'<div class="gk">Ingen uppställning i arket – visar NHL-truppen</div>':""}<div class="gbtns">${ps.map(btn).join("")}</div></div>`;
   };
   return `<div class="gpick">${col("H")}${col("B")}</div>
@@ -1220,7 +1360,7 @@ function openGoalFacts(side,no,name){
   const [fn,ln]=splitName(name);
   const gb=document.getElementById("gbody"); if(!gb) return;
   cardEl.style.setProperty("--c",c);
-  cardEl.querySelector(".chead").innerHTML=`<span class="grab"></span><div class="bigno">${esc(no)}</div>
+  cardEl.querySelector(".chead").innerHTML=`<span class="grab"></span><div class="bigno">${esc(curNo(side,no))}</div>
     <div><div class="team">Mål för ${esc(t.name)}</div><div class="cname">${esc(name)}</div>${p.stat?`<div class="meta">${esc(p.stat)} (före matchen)</div>`:""}</div>
     <button class="close" aria-label="Stäng">×</button>`;
   gb.innerHTML=`<button class="gback" data-gback="1">‹ Annan målskytt</button>${goalFactsHTML(side,no,name,true)||'<p class="empty-note">Ingen målfakta för spelaren.</p>'}
@@ -1343,7 +1483,8 @@ function openLiveList(){
   const s=LIVE.score||{};
   show("#8b98a8", `<div class="chead"><span class="grab"></span><div><div class="team">Live</div><div class="cname">${esc(s.away||"")} ${s.as??""}–${s.hs??""} ${esc(s.home||"")}</div>
     <div class="meta">${LIVE.goals.length} mål · uppdateras var 10:e sekund under matchen</div></div><button class="close" aria-label="Stäng">×</button></div>
-    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}</div>`);
+    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}${matchInfoHTML()}</div>`);
+  miLoad();
 }
 cardEl.addEventListener("click",e=>{
   if(e.target.closest("[data-glist]")) return openLiveList();
@@ -1351,6 +1492,44 @@ cardEl.addEventListener("click",e=>{
 });
 if(liveEl) liveEl.addEventListener("click",()=>LIVE.score&&openLiveList());
 if(RELAY && NHL) livePoll();
+/* ---------- MATCHINFO: arena, kapacitet, domare, tränare, strukna ---------- */
+const MI={rr:null, at:0, busy:false, err:""};
+function miGame(){ return NHL&&NHL.game&&NHL.game.gid?NHL.game:null; }
+function miSoon(){ const g=miGame(); if(!g||!g.start) return false; const d=new Date(g.start)-Date.now(); return d<7*864e5 && d>-6*36e5; }
+async function miLoad(force){
+  const g=miGame(); if(!g||!RELAY||MI.busy) return;
+  if(!force && MI.rr && Date.now()-MI.at<5*60e3) return;
+  MI.busy=true;
+  try{ MI.rr=await liveGet(`/v1/gamecenter/${g.gid}/right-rail`); MI.at=Date.now(); MI.err=""; }
+  catch(e){ MI.err=e.message; }
+  MI.busy=false;
+  document.querySelectorAll("[data-mibox]").forEach(el=>el.outerHTML=matchInfoHTML());
+}
+const fullN=x=>x&&((x.fullName&&x.fullName.default)||[(x.firstName||{}).default,(x.lastName||{}).default].filter(Boolean).join(" "))||"";
+function matchInfoHTML(){
+  const g=miGame(); if(!g) return "";
+  const nh=g.nhlHome||"", na=g.nhlAway||"";
+  const when=g.start?new Date(g.start).toLocaleString("sv-SE",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Stockholm"}):"";
+  const gi=MI.rr&&MI.rr.gameInfo||null;
+  const refs=gi?(gi.referees||[]).map(r=>`${esc(fullN(r))}${r.sweaterNumber?` <span class="sm">#${r.sweaterNumber}</span>`:""}`).join(", "):"";
+  const lines=gi?(gi.linesmen||[]).map(r=>`${esc(fullN(r))}${r.sweaterNumber?` <span class="sm">#${r.sweaterNumber}</span>`:""}`).join(", "):"";
+  const team=(k,ab)=>{ const t=gi&&gi[k]; if(!t) return ""; const sc=(t.scratches||[]).map(fullN).filter(Boolean);
+    return `<dt>${esc(ab)}</dt><dd>Tränare: <b>${esc((t.headCoach||{}).default||"–")}</b>${sc.length?`<br><span class="sm">Strukna:</span> ${sc.map(esc).join(", ")}`:""}</dd>`; };
+  const ser=MI.rr&&MI.rr.seasonSeriesWins, serTxt=ser&&(ser.homeTeamWins||ser.awayTeamWins)?`${esc(nh)} ${ser.homeTeamWins}–${ser.awayTeamWins} ${esc(na)}`:"";
+  const status=!RELAY?"Domare, tränare och strukna kräver live-reläet."
+    : MI.busy?"Hämtar från NHL …" : MI.err?`Kunde inte hämta från NHL (${esc(MI.err)}).`
+    : !gi?"" : !refs?"Domarna är inte publicerade ännu – brukar komma ett par timmar före nedsläpp.":"";
+  return `<div class="mibox" data-mibox="1"><div class="mih"><h3>Matchinfo</h3>${RELAY?`<button class="chip" data-mirefresh="1">↻ Uppdatera</button>`:""}</div>
+    <dl class="kv">
+      ${when?`<dt>Nedsläpp</dt><dd>${esc(when)} <span class="sm">(svensk tid)</span>${nh&&na?` · ${esc(na)} @ ${esc(nh)}`:""}</dd>`:""}
+      ${g.venue?`<dt>Arena</dt><dd><b>${esc(g.venue)}</b>${g.city?", "+esc(g.city):""}</dd>`:""}
+      ${g.cap?`<dt>Kapacitet</dt><dd>ca ${g.cap.toLocaleString("sv-SE")} <span class="sm">(hockey)</span></dd>`:""}
+      ${refs?`<dt>Domare</dt><dd>${refs}</dd>`:""}${lines?`<dt>Linjedomare</dt><dd>${lines}</dd>`:""}
+      ${team("awayTeam",na)}${team("homeTeam",nh)}
+      ${serTxt?`<dt>Säsongsserien</dt><dd>${serTxt}</dd>`:""}
+    </dl>${status?`<p class="sm">${status}</p>`:""}</div>`;
+}
+document.addEventListener("click",e=>{ if(e.target.closest("[data-mirefresh]")){ e.stopPropagation(); miLoad(true); document.querySelectorAll("[data-mibox]").forEach(el=>el.outerHTML=matchInfoHTML()); } });
 /* ---------- VIDEO: NHL:s målklipp ---------- */
 const VPLAYER="https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=";
 const vidEl=document.createElement("div"); vidEl.className="vid"; vidEl.hidden=true;

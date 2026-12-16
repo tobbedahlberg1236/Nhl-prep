@@ -3,7 +3,8 @@ samt målfakta (måltorka, senaste mål, gamla lagkamrater) för spelarna i den 
 
 Används av build.py. Allt här är frivilligt: fel eller blockerat nät ger None, aldrig ett krascht bygge.
 """
-import json, re, time, unicodedata, datetime, urllib.request
+import json, re, time, unicodedata, datetime, urllib.request, urllib.parse, email.utils
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
@@ -260,7 +261,103 @@ def match_facts(home_ab, away_ab):
         players[f"{f['side']}{f['no']}"] = f
     for f in facts:
         f.pop("stints", None)
-    return {"players": players, "home": home_ab, "away": away_ab}
+    nums = {ab: [[p["no"], p["name"], p["id"]] for p in rosters[side]] for side, ab in (("H", home_ab), ("B", away_ab))}
+    return {"players": players, "home": home_ab, "away": away_ab, "numbers": nums}
+
+
+# ---------------- Matchinfo: arena, kapacitet, match-id ----------------
+
+# Ungefärlig publikkapacitet för ishockey (källa: arenornas egna uppgifter, avrundat). Nyckel = arenanamn hos NHL.
+ARENA_CAP = {
+    "Honda Center": 17174, "TD Garden": 17850, "KeyBank Center": 19070, "Scotiabank Saddledome": 19289,
+    "Lenovo Center": 18700, "United Center": 19717, "Ball Arena": 18007, "Nationwide Arena": 18500,
+    "American Airlines Center": 18532, "Little Caesars Arena": 19515, "Rogers Place": 18347,
+    "Amerant Bank Arena": 19250, "Crypto.com Arena": 18230, "Grand Casino Arena": 17954, "Xcel Energy Center": 17954,
+    "Centre Bell": 21105, "Bell Centre": 21105, "Bridgestone Arena": 17159, "Prudential Center": 16514,
+    "UBS Arena": 17255, "Madison Square Garden": 18006, "Canadian Tire Centre": 18652,
+    "Xfinity Mobile Arena": 19537, "Wells Fargo Center": 19537, "PPG Paints Arena": 18387, "SAP Center at San Jose": 17562,
+    "SAP Center": 17562, "Climate Pledge Arena": 17151, "Enterprise Center": 18096, "Benchmark International Arena": 19092,
+    "Amalie Arena": 19092, "Scotiabank Arena": 18800, "Delta Center": 16200, "Rogers Arena": 18910,
+    "T-Mobile Arena": 17500, "Capital One Arena": 18573, "Canada Life Centre": 15225,
+    "PSD Bank Dome": 13200, "Avicii Arena": 13850, "Nokia Arena": 13000, "O2 Arena": 17000,
+}
+
+def game_info(home_ab, away_ab, sched):
+    """Nästa (eller dagens) match mellan lagen: id, starttid, arena, stad, kapacitet."""
+    cand = []
+    for ab, other in ((home_ab, away_ab), (away_ab, home_ab)):
+        for g in ((sched.get(ab) or {}).get("next") or []):
+            if g.get("opp") == other:
+                cand.append(g)
+    if not cand:
+        return None
+    g = min(cand, key=lambda x: x.get("start", ""))
+    out = {"gid": g["id"], "start": g.get("start", ""), "se": g.get("se", "")}
+    try:
+        ld = get(f"gamecenter/{g['id']}/landing")
+        out["venue"] = (ld.get("venue") or {}).get("default", "")
+        out["city"] = (ld.get("venueLocation") or {}).get("default", "")
+        out["nhlHome"] = (ld.get("homeTeam") or {}).get("abbrev", "")
+        out["nhlAway"] = (ld.get("awayTeam") or {}).get("abbrev", "")
+        out["cap"] = ARENA_CAP.get(out["venue"], 0)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+# ---------------- Spelarnyheter från Google News (RSS, ingen nyckel) ----------------
+
+BETTING = re.compile(r"robinhood|kalshi|polymarket|draftkings|fanduel|betmgm|caesars|bet365|action network|odds|prediction|betting|\bbets?\b|\bpicks?\b|\bprops?\b|parlay|sportsbook|fantasy", re.I)
+NEWS_DEADLINE = 90  # sekunder för alla spelare tillsammans
+
+def gnews(query, lang="en", t0=None):
+    if t0 and time.time() - t0 > NEWS_DEADLINE:
+        return []
+    loc = {"en": "hl=en-US&gl=US&ceid=US:en", "sv": "hl=sv&gl=SE&ceid=SE:sv"}[lang]
+    url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query + " when:30d") + "&" + loc
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (nhl-prep build)"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        root = ET.fromstring(r.read())
+    out = []
+    for it in root.iter("item"):
+        title, src = (it.findtext("title") or "").strip(), (it.findtext("source") or "").strip()
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3]
+        try:
+            d = email.utils.parsedate_to_datetime(it.findtext("pubDate") or "").astimezone(SE).strftime("%Y-%m-%d")
+        except Exception:  # noqa: BLE001
+            d = ""
+        link = it.findtext("link") or ""
+        if title and link.startswith("https://"):
+            out.append({"t": title, "s": src, "d": d, "u": link, "sv": lang == "sv"})
+    return out
+
+def player_news(items, per=5):
+    """items: [(nyckel, namn, svensk)] -> {nyckel: [rubriker]} med de senaste rubrikerna först.
+    Lugnt tempo; säger Google stopp (429) slutar vi direkt och bygget använder sparade rubriker."""
+    t0, stop = time.time(), []
+    def one(x):
+        key, name, sw = x
+        if stop:
+            return key, None
+        try:
+            time.sleep(0.4)
+            res = gnews(f'"{name}" (NHL OR hockey)', "en", t0)
+            if sw:
+                time.sleep(0.4)
+                res = gnews(f'"{name}"', "sv", t0)[:3] + res
+        except Exception as e:  # noqa: BLE001
+            if getattr(e, "code", 0) == 429:
+                stop.append(1)
+            return key, None
+        last = fold(name.split(" ")[-1])
+        res = [r for r in res if last and last in fold(r["t"]) and not BETTING.search(r["t"] + " " + r["s"])]  # bara rubriker om spelaren, inga spelsajter
+        seen, keep = set(), []
+        for r in sorted(res, key=lambda r: r["d"], reverse=True):
+            k = re.sub(r"\W+", "", r["t"].lower())[:60]
+            if k not in seen:
+                seen.add(k); keep.append(r)
+        return key, keep[:per]
+    return {k: v for k, v in pmap(one, items, workers=3) if v is not None}
 
 # ---------------- Ingång ----------------
 
@@ -296,6 +393,12 @@ def fetch(home_name, away_name, home_facts_abbr="", away_facts_abbr=""):
             out["match"] = match_facts(h, b)
         except Exception as e:  # noqa: BLE001
             errors.append(f"Målfakta: {e}")
+        try:
+            gi = game_info(h, b, out["schedule"])
+            if gi:
+                out["game"] = gi
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"Matchinfo: {e}")
     else:
         errors.append(f"Hittade inte lagförkortning för {home_name if not h else away_name}")
     return out, errors
