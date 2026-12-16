@@ -307,6 +307,32 @@ for tname in team_sheets:
     sl = slots_for("H") if tname == home else slots_for("B") if tname == away else {}
     rosters[tname] = {"abbr": (team_facts(tname) or {}).get("abbr", ""), "players": roster(tname, sl)}
 
+# Spelarkort som LIVE-kort inte kunde fylla (t.ex. när uppställningen kommer från Kedjor&PP och
+# LIVE-kort visar "finns inte i ..."): fyll dem direkt från lagbladets rad för spelaren.
+def card_from_roster(p):
+    stat = (f"{p['gp']} m i år" if p["grp"] == "G" else f"{p['gp']} m: {p['g'] or 0}+{p['a'] or 0}={p['tp'] or 0}") if p["gp"] else ""
+    if p.get("lastSeason"):
+        stat += ("  ·  " if stat else "") + f"Fjol {p['lastSeason']}"
+    bg = "\n".join(x for x in [f"Född: {p['pob']}" if p["pob"] else "", f"Draft: {p['draft']}" if p["draft"] else "",
+                                f"Klubbar: {p['clubs']}" if p["clubs"] else ""] if x)
+    mer = "\n".join(x for x in [f"Utmärkelser: {p['awards']}" if p["awards"] else "",
+                                 f"Individuellt: {p['indAwards']}" if p["indAwards"] else ""] if x)
+    return {"Sänd": p.get("send", ""), "Kan hända": "", "Statistik": stat, "Aktuellt": p["news"], "Denna säsong": p["season"],
+            "Tillfälligt": p["temp"], "Karriär": p["career"], "Meriter": mer, "Bakgrund": bg, "Sagt om": p["quotes"], "Familj": p["family"]}
+CARD_FILLED = []
+for _side, _team in (("H", home), ("B", away)):
+    for _p in (rosters.get(_team) or {}).get("players", []):
+        _k = f"{_side}{_p['no']}"
+        _c = cards.get(_k)
+        _empty = not _c or not any(v for k, v in (_c.get("fields") or {}).items() if k != "Statistik") or "finns inte" in (_c.get("nameCaps") or "")
+        if _c and _empty:
+            _f = card_from_roster(_p)
+            if any(_f.values()):
+                _c["fields"] = _f
+                _c["nameCaps"] = _p["name"].upper()
+                _c["pron"] = _c.get("pron") or _p.get("pron", "")
+                CARD_FILLED.append(_p["name"])
+
 # --- Kontroll inför sändning (automatiska kontroller; får aldrig stoppa bygget) ---
 def checks():
     out = []
@@ -524,6 +550,10 @@ try:
     CHECKS = checks()
 except Exception as e:
     CHECKS = [{"level": "warn", "title": "Automatisk kontroll kunde inte köras", "detail": str(e)[:200]}]
+if CARD_FILLED:
+    CHECKS.append({"level": "ok", "title": f"{len(CARD_FILLED)} spelarkort hämtade direkt från lagbladet",
+                   "detail": "LIVE-kort hittade inte spelarna (uppställningen kommer från Kedjor&PP), så korten fylldes från lagbladets kolumner: "
+                             + ", ".join(CARD_FILLED)})
 if NUM_NOTES:
     CHECKS.append({"level": "warn", "title": f"Nytt nummer enligt NHL ({len(NUM_NOTES)} spelare)",
                    "detail": "; ".join(NUM_NOTES) + ". Sidan visar det nya numret med det gamla överstruket. Rätta i arket när du hinner."})
