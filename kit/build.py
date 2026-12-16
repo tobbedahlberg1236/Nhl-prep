@@ -43,12 +43,23 @@ def team_flags(team):
     if team not in wb.sheetnames:
         return flags
     ws = wb[team]
+    # Kolumnerna hittas via rubrikerna på rad 2 (de flyttar när kolumner läggs till i lagbladet):
+    # EliteProspects "Nr" + "Nat" (förr AK/AL), Hockey-Reference "No." + "Birth" (förr BA/BC)
+    hdr = [s(ws.cell(2, c).value).strip() for c in range(1, ws.max_column + 1)]
+    def pair(a, b, default):
+        for i in range(len(hdr) - 1):
+            if hdr[i] == a and hdr[i + 1] == b:
+                return i + 1, i + 2
+        return default
+    ep_c = pair("Nr", "Nat", (37, 38))
+    hr_c = pair("No.", "Player", None)
+    hr_c = (hr_c[0], hr_c[0] + 2) if hr_c else (51, 53)
     for r in range(3, ws.max_row + 1):
-        hr_no, hr_nat = s(ws.cell(r, 51).value), s(ws.cell(r, 53).value)  # AY, BA
+        hr_no, hr_nat = s(ws.cell(r, hr_c[0]).value), s(ws.cell(r, hr_c[1]).value)
         if hr_no.isdigit() and flag_from_hr(hr_nat):
             flags.setdefault(hr_no, flag_from_hr(hr_nat))
     for r in range(3, ws.max_row + 1):
-        ep_no, ep_nat = s(ws.cell(r, 37).value).lstrip("#"), s(ws.cell(r, 38).value)  # AK, AL
+        ep_no, ep_nat = s(ws.cell(r, ep_c[0]).value).lstrip("#"), s(ws.cell(r, ep_c[1]).value)
         if ep_no.isdigit() and flag_from_ep(ep_nat):
             flags[ep_no] = flag_from_ep(ep_nat)
     return flags
@@ -174,13 +185,21 @@ def roster(team, slots):
     send_col = next((c for c in range(1, ws.max_column + 1)
                      if s(ws.cell(2, c).value).lower() == "sänd"), None)  # kolumn med rubriken "Sänd" på rad 2
     out = []
+    # Fälten från "Aktuellt" och framåt hittas via rubriken på rad 2, eftersom kolumner
+    # (t.ex. Kedja och PP-enhet) har lagts in före dem. Saknas rubriken används den gamla platsen.
+    hdr = {}
+    for c in range(1, min(ws.max_column, 60) + 1):
+        hdr.setdefault(s(ws.cell(2, c).value).strip().lower(), c)
+    by_head = {"news": "aktuellt", "season": "denna säsongen", "temp": "tillfälliga anmärkningar",
+               "career": "karriär", "quotes": "sagt om", "family": "familj", "cap": "cap hit", "salary": "salary"}
+    col = {k: hdr.get(by_head[k], i + 1) if k in by_head else i + 1 for i, k in enumerate(RCOLS)}
     for r in range(3, ws.max_row + 1):
         no = ws.cell(r, 1).value
         if not isinstance(no, (int, float)) or not ws.cell(r, 2).value:
             continue
         p = {}
-        for i, k in enumerate(RCOLS):
-            v = s(ws.cell(r, i + 1).value)
+        for k in RCOLS:
+            v = s(ws.cell(r, col[k]).value)
             if v in ("None", "-", "–") or (v == "0" and k not in ("gp", "g", "a", "tp")):
                 v = ""
             p[k] = v
