@@ -22,13 +22,18 @@ body{background:var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-se
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* Hela sidan står still – bara innehållsrutor scrollar (så att helskärm inte avbryts av ett råkat svep) */
 html,body{overflow:hidden;overscroll-behavior:none;height:100%;height:100dvh}
-.board,.news{height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+.board,.news{height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px))}
 .board{overflow-y:auto;overscroll-behavior:contain}
-.h2h{height:calc(100vh - 48px);height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;max-width:none}
+.h2h{height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px));overflow-y:auto;overscroll-behavior:contain;max-width:none}
 .h2h>*{max-width:1400px;margin-left:auto;margin-right:auto}
 .nside,.nmain,.cbody{overscroll-behavior:contain}
 .cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 
+/* Varning när sidan eller statistiken är gammal */
+.larm{display:flex;align-items:center;gap:12px;padding:8px 18px;background:#b3261e;color:#fff;font:600 14px/1.3 Barlow,system-ui,sans-serif}
+.larm[hidden]{display:none}
+.larm span{flex:1}
+.larm button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:8px;height:32px;min-width:44px;padding:0 10px;font:600 13px Barlow;cursor:pointer}
 /* Toppfält */
 .top{height:48px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
 .top h1{font:700 22px/1 "Barlow Condensed";letter-spacing:.04em;text-transform:uppercase}
@@ -41,7 +46,7 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;height:100dvh}
 .tab.on{background:var(--tile-h);color:var(--text)}
 body.v-news #title{display:none}
 /* Nyheter */
-.news{display:grid;grid-template-columns:250px 1fr;height:calc(100vh - 48px)}
+.news{display:grid;grid-template-columns:250px 1fr;height:calc(100vh - 48px - var(--larm,0px))}
 .news[hidden]{display:none}
 .nside{border-right:1px solid var(--line);overflow-y:auto;padding:10px 8px 20px;background:var(--panel)}
 .nside h4{font:700 11px Barlow;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:14px 8px 4px}
@@ -92,9 +97,9 @@ body.v-news #title{display:none}
 .hnote{color:var(--faint);font-size:12px;margin-top:14px;text-align:center}
 @media (max-width:900px),(orientation:portrait){.hcols{grid-template-columns:1fr}}
 /* Trupp */
-.roster{height:calc(100vh - 48px);height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:0 16px 40px}
+.roster{height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px));overflow-y:auto;overscroll-behavior:contain;padding:0 16px 40px}
 .roster[hidden]{display:none}
-.check{height:calc(100vh - 48px);height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 40px}
+.check{height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px));overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 40px}
 .check[hidden]{display:none}
 .check .wrap{max-width:860px;margin:0 auto}
 .check h2{font:700 20px/1.1 "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase;margin:6px 0 4px}
@@ -154,7 +159,7 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 
 /* Två lag */
 .board[hidden]{display:none}
-.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 12px 12px;height:calc(100vh - 48px);height:calc(100dvh - 48px)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 12px 12px;height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px))}
 .team{display:flex;flex-direction:column;min-height:0}
 .thead{display:flex;align-items:flex-end;gap:12px;padding:4px 2px 10px;border-bottom:3px solid var(--c);cursor:pointer}
 .thead .tname{font:800 30px/0.95 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em}
@@ -307,7 +312,7 @@ body.edit .rows{grid-template-rows:none;grid-auto-rows:minmax(52px,1fr);overflow
 body.edit.dragging,body.edit.dragging *{cursor:grabbing!important}
 body.edit .toast{bottom:auto;top:58px}
 /* Form & schema */
-.form{height:calc(100vh - 48px);height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 40px}
+.form{height:calc(100vh - 48px - var(--larm,0px));height:calc(100dvh - 48px - var(--larm,0px));overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 40px}
 .form[hidden]{display:none}
 .form .wrap{max-width:1400px;margin:0 auto}
 .fmatch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
@@ -444,6 +449,7 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
   <button class="iconbtn" id="fs" title="Helskärm (F)">⛶ Helskärm</button>
   <button class="iconbtn" id="theme" title="Byt ljust/mörkt">◐</button>
 </div>
+<div class="larm" id="larm" role="alert" hidden><span></span><button title="Dölj varningen">Dölj</button></div>
 <main class="board" id="board"></main>
 <main class="roster" id="roster" hidden></main>
 <main class="h2h" id="h2h" hidden></main>
@@ -1564,6 +1570,31 @@ document.getElementById("reload").addEventListener("click",()=>location.reload()
 try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches) fsBtn.style.display="none"; }catch(e){}
 render(); ckBadge();
 setView(location.hash==="#kontroll"?"check":location.hash==="#nyheter"?"news":location.hash==="#h2h"?"h2h":location.hash==="#trupp"?"roster":location.hash==="#form"?"form":"match");
+
+/* ---------- Larm: räknas ut i webbläsaren, så det syns även om roboten har stannat helt ---------- */
+(function(){
+  const bar=document.getElementById("larm"), SITE="https://nhl.dahlbergfrilans.com/stats/";
+  const own=/(^|\.)dahlbergfrilans\.com$/.test(location.hostname), H=3600;
+  let hidden="";
+  const size=()=>document.documentElement.style.setProperty("--larm",(bar.hidden?0:bar.offsetHeight)+"px");
+  const get=async f=>{ try{ const r=await fetch(SITE+f+"?t="+Date.now(),{cache:"no-store"}); return r.ok?(await r.json()).ts||0:0; }catch(e){ return 0; } };
+  const ago=h=>h<48?h+" timmar":Math.floor(h/24)+" dygn";
+  async function check(){
+    const now=Date.now()/1000, [b,s]=own?await Promise.all([get("bygge.json"),get("info.json")]):[0,0];
+    const built=Math.max(b,DATA.built||0), stats=Math.max(s,DATA.statsTs||0), msg=[];
+    const hb=Math.floor((now-built)/H), hs=Math.floor((now-stats)/H), hp=Math.floor((now-(DATA.built||now))/H);
+    /* Sidan byggs minst två gånger per dygn (kopian på claude.ai en gång) */
+    if(built && hb>=(own?20:30)) msg.push("Sidan har inte uppdaterats på "+ago(hb)+" – ändringar i Excel syns inte.");
+    else if(hp>=(own?20:30)) msg.push("Den här fliken är "+ago(hp)+" gammal. Tryck ↻ för att hämta den senaste versionen.");
+    if(stats && hs>=12 && (own||hs>=30)) msg.push("Statistiken från NHL är "+ago(hs)+" gammal.");
+    const t=msg.join(" ");
+    bar.firstElementChild.textContent=t; bar.hidden=!t||t===hidden; size();
+  }
+  bar.lastElementChild.onclick=()=>{ hidden=bar.firstElementChild.textContent; bar.hidden=true; size(); };
+  addEventListener("resize",size);
+  check(); setInterval(check,10*60*1000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) check(); });
+})();
 </script>
 </body>
 </html>

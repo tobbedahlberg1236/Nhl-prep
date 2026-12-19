@@ -675,6 +675,8 @@ def facts_for(side, team):
 
 data = {
     "checks": CHECKS,
+    "built": int(datetime.datetime.now().timestamp()),
+    "statsTs": STATS_INFO.get("ts", 0),
     "updated": datetime.datetime.now(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d %H:%M"),
     "teams": {
         "H": {"name": home, "standing": standing["H"], "facts": facts_for("H", home), "groups": data_groups["H"]},

@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write   # larm vid fel
+      actions: read   # hur länge felet har pågått
 
     steps:
       - name: Checka ut repo
@@ -26,6 +28,7 @@ jobs:
         run: pip install -q openpyxl cryptography gdown
 
       - name: Ladda ner Excel från Google Drive
+        id: excel
         run: python3 -I scripts/download_excel.py
 
       - name: Hämta NHL-statistik (gemensam fil för sidan och Excel)
@@ -57,6 +60,7 @@ jobs:
           fi
 
       - name: Bygg HTML-sidan
+        id: bygg
         if: steps.kolla.outputs.andrad == 'true'
         run: |
           mkdir -p site
@@ -64,6 +68,7 @@ jobs:
           grep -q '^OK:' /tmp/bygg.txt
 
       - name: Kryptera sidan
+        id: krypt
         if: steps.kolla.outputs.andrad == 'true'
         env:
           NHL_PASSWORD: ${{ secrets.NHL_PASSWORD }}
@@ -74,12 +79,15 @@ jobs:
           cp out/app.enc app.enc
 
       - name: Committa och pusha uppdatering
+        id: spara
         env:
           ANDRAD: ${{ steps.kolla.outputs.andrad }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           MSG="NHL-statistik"
+          # När sidan senast byggdes; sidan varnar själv om det var för länge sedan
+          [ "$ANDRAD" = "true" ] && mkdir -p stats && printf '{"ts": %s}\n' "$(date +%s)" > stats/bygge.json
           [ -d stats ] && git add stats
           if [ "$ANDRAD" = "true" ]; then
             MSG="Auto-uppdatering från Excel"
@@ -92,3 +100,13 @@ jobs:
           fi
           git commit -m "$MSG $(date -u '+%Y-%m-%d %H:%M') UTC"
           git push
+
+      - name: Larma om något varit trasigt i en timme
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          STEG: ${{ toJSON(steps) }}
+        run: python3 -I kit/larm.py
