@@ -349,7 +349,9 @@ def checks():
     if "NHL_Spelare" in wb.sheetnames:
         ns = wb["NHL_Spelare"]
         n = sum(1 for r in range(2, ns.max_row + 1) if ns.cell(r, 1).value)
-        if n < 500:
+        if STATS_INFO:
+            pass  # sidan använder den gemensamma statistikfilen i stället
+        elif n < 500:
             add("err", f"NHL_Spelare har bara {n} spelare (ska vara ca 790)",
                 "Kör Data → Uppdatera alla i Excel och spara igen. Spelare som saknas får fjolårssiffror i uppställningen.")
         else:
@@ -389,14 +391,16 @@ def checks():
                 if gp.get(p["no"]) in (None, ""):
                     nogp.append(who)
         counts[t] = c
-    if fjol:
+    if STATS_INFO:
+        pass
+    elif fjol:
         add("warn", f"{len(fjol)} spelare saknar NHL-statistik i Uppställning – sidan visar lagbladets siffror",
             "Lagbladets GP–TP kan ligga några matcher efter. " + ", ".join(fjol))
     else:
         add("ok", "Uppställningen visar årets NHL-statistik")
     if empty:
         add("warn", "Spelare utan statistikrad i uppställningen", ", ".join(empty))
-    if nogp:
+    if nogp and not STATS_INFO:
         add("warn", "Spelare i uppställningen utan GP–TP i lagbladet", ", ".join(nogp))
     if nocard:
         add("warn", "Spelare i uppställningen utan spelarkort", ", ".join(nocard))
@@ -444,6 +448,84 @@ def checks():
     else:
         add("ok", "Inga Excel-fel i flikarna som sidan läser")
     return out
+
+# --- Statistik direkt från NHL (stats/*.json, se nhlstats.py) – ersätter arkets siffror när den är minst lika färsk ---
+STATS_INFO, STATS_N, STATS_MISS, STATS_ERR = {}, 0, [], ""
+def kit_module(name):
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+def apply_stats():
+    global STATS_INFO, STATS_N
+    sk, go, lag, info = kit_module("nhlstats").load()
+    if len(sk) < 100 or not go:
+        raise ValueError("statistikfilen är tom")
+    abbr = kit_module("nhldata").abbr_for
+    num = lambda v, d: f"{v:.{d}f}".replace(".", ",")
+    def newer(gp, old):
+        try:
+            return gp >= int(float(old or 0))
+        except ValueError:
+            return True
+    for side, team in (("H", home), ("B", away)):
+        ab = abbr(team, (rosters.get(team) or {}).get("abbr", ""))
+        pools = {"G": [x for x in go if ab in x["Lag"].split(",")], "S": [x for x in sk if ab in x["Lag"].split(",")]}
+        def find(name, grp):
+            pool, f = pools["G" if grp == "G" else "S"], fold_name(name)
+            hit = [x for x in pool if fold_name(x["Player"]) == f]
+            if not hit:
+                hit = [x for x in pool if fold_name(x["Player"]).split(" ")[-1] == f.split(" ")[-1]]
+            if len(hit) > 1:
+                hit = [x for x in hit if (x.get("Pos") == "D") == (grp == "D")]
+            return hit[0] if len(hit) == 1 else None
+        line = {}
+        for p in (rosters.get(team) or {}).get("players", []):
+            x = find(p["name"], p["grp"])
+            if not x:
+                # Utan rad hos NHL: antingen inte spelat i år, eller ett namn som inte kunde matchas
+                if p["gp"] not in ("", "0"):
+                    STATS_MISS.append(f"{p['name']} ({team})")
+                continue
+            if not newer(x["GP"], p["gp"]):
+                continue
+            p["gp"] = str(x["GP"])
+            if p["grp"] == "G":
+                if x["SV%"] is None or x["GAA"] is None:
+                    continue
+                rec = f"{x['W']}-{x['L']}-{x['OTL']}"
+                p["g"], p["a"], p["tp"] = rec, num(x["SV%"] * 100, 1) + "%", num(x["GAA"], 2)
+                line[p["no"]] = f"{x['GP']} m, {rec}, {num(x['SV%'] * 100, 1)} %, {num(x['GAA'], 2)} GAA"
+            else:
+                p["g"], p["a"], p["tp"] = str(x["G"]), str(x["A"]), str(x["PTS"])
+                line[p["no"]] = f"{x['GP']} m: {x['G']}+{x['A']}={x['PTS']},  +/- {x['+/-']},  PPG {x['PPG']}"
+            STATS_N += 1
+        for g in data_groups[side]:
+            for p in g["players"]:
+                p["stat"] = line.get(p["no"], p["stat"])
+        for no, txt in line.items():
+            c = cards.get(f"{side}{no}")
+            if c and c.get("fields"):
+                old = c["fields"].get("Statistik", "")
+                i = old.find("Fjol")
+                c["fields"]["Statistik"] = txt + ("  ·  " + old[i:] if i >= 0 else "")
+        full = {x["Förk"]: x["Lag"] for x in nhl_names()}
+        for x in lag:
+            if x["Lag"] == full.get(ab) and x.get("PP%") is not None:
+                SPECIAL[side] = f"PP {num(x['PP%'] * 100, 1)} % · BP {num(x['BP%'] * 100, 1)} %"
+    STATS_INFO = info
+
+def nhl_names():
+    rows = wb["NHL_Data"].iter_rows(values_only=True) if "NHL_Data" in wb.sheetnames else iter([()])
+    head = [s(x) for x in next(rows)]
+    return [r for r in (dict(zip(head, x)) for x in rows) if r.get("Förk") and r.get("Lag")]
+
+SPECIAL = {}
+try:
+    apply_stats()
+except Exception as e:  # noqa: BLE001
+    STATS_ERR = f"{type(e).__name__}: {e}"
 
 # --- NHL-data (tabell, form, schema, målfakta) – hämtas vid bygget; får aldrig stoppa bygget ---
 def nhl_data():
@@ -550,6 +632,22 @@ try:
     CHECKS = checks()
 except Exception as e:
     CHECKS = [{"level": "warn", "title": "Automatisk kontroll kunde inte köras", "detail": str(e)[:200]}]
+if STATS_INFO:
+    try:
+        _t = datetime.datetime.fromisoformat(STATS_INFO["hamtad"]).astimezone(ZoneInfo("Europe/Stockholm"))
+        _age = (datetime.datetime.now(ZoneInfo("Europe/Stockholm")) - _t).total_seconds() / 3600
+        _when = _t.strftime("%Y-%m-%d %H:%M")
+    except Exception:  # noqa: BLE001
+        _age, _when = 999, "okänd tid"
+    CHECKS.append({"level": "warn" if _age > 12 else "ok",
+                   "title": f"Statistiken är {int(_age)} timmar gammal – NHL svarar inte" if 12 < _age < 999 else "Statistik direkt från NHL",
+                   "detail": f"Hämtad {_when} · {STATS_N} spelare uppdaterade, oberoende av när Excel senast uppdaterades"})
+    if STATS_MISS:
+        CHECKS.append({"level": "warn", "title": "Spelare som inte hittades i NHL:s statistik – sidan visar arkets siffror",
+                       "detail": ", ".join(STATS_MISS)})
+else:
+    CHECKS.append({"level": "warn", "title": "Den gemensamma statistikfilen kunde inte läsas – sidan visar arkets siffror",
+                   "detail": STATS_ERR[:200]})
 if CARD_FILLED:
     CHECKS.append({"level": "ok", "title": f"{len(CARD_FILLED)} spelarkort hämtade direkt från lagbladet",
                    "detail": "LIVE-kort hittade inte spelarna (uppställningen kommer från Kedjor&PP), så korten fylldes från lagbladets kolumner: "
@@ -569,12 +667,18 @@ else:
     CHECKS.append({"level": "ok", "title": "NHL-data (tabell, form, schema, målfakta)",
                    "detail": f"Hämtad {NHL['fetched']} · {len(NHL['match']['players'])} spelare med målfakta"})
 
+def facts_for(side, team):
+    f = team_facts(team)
+    if f and SPECIAL.get(side):
+        f["special"] = SPECIAL[side]
+    return f
+
 data = {
     "checks": CHECKS,
     "updated": datetime.datetime.now(ZoneInfo("Europe/Stockholm")).strftime("%Y-%m-%d %H:%M"),
     "teams": {
-        "H": {"name": home, "standing": standing["H"], "facts": team_facts(home), "groups": data_groups["H"]},
-        "B": {"name": away, "standing": standing["B"], "facts": team_facts(away), "groups": data_groups["B"]},
+        "H": {"name": home, "standing": standing["H"], "facts": facts_for("H", home), "groups": data_groups["H"]},
+        "B": {"name": away, "standing": standing["B"], "facts": facts_for("B", away), "groups": data_groups["B"]},
     },
     "cards": cards,
     "h2h": h2h(),

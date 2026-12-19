@@ -28,6 +28,12 @@ jobs:
       - name: Ladda ner Excel från Google Drive
         run: python3 -I scripts/download_excel.py
 
+      - name: Hämta NHL-statistik (gemensam fil för sidan och Excel)
+        # Hämtar bara när nya matcher är färdigspelade eller var tredje timme; fel stoppar aldrig bygget
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 -I kit/nhlstats.py stats
+
       - name: Kolla om Excel ändrats sedan senaste bygget
         id: kolla
         run: |
@@ -35,8 +41,8 @@ jobs:
           # (kl 09 och 17 svensk tid ungefär) så att NHL-tabell, form, schema och målfakta hålls färska.
           SHIFT=$(date -u -d '-8 hours' '+%F %H')
           SLOT=$([ "${SHIFT#* }" -lt 8 ] && echo a || echo b)
-          # + byggkoden: ändrad mall eller byggskript ger också ett nytt bygge direkt
-          KIT=$(cat kit/build.py kit/nhldata.py kit/template.html kit/relay.txt 2>/dev/null | md5sum | cut -c1-8)
+          # + byggkoden och statistiken: ny statistik, ändrad mall eller byggskript ger också ett nytt bygge direkt
+          KIT=$(cat kit/build.py kit/nhldata.py kit/nhlstats.py kit/template.html kit/relay.txt stats/spelare.json stats/malvakter.json stats/lagstats.json 2>/dev/null | md5sum | cut -c1-8)
           NEW="$(md5sum data/nhl.xlsx | cut -d' ' -f1) ${SHIFT% *}$SLOT $KIT"
           OLD=$(cat .build-hash 2>/dev/null || echo "")
           echo "Senast byggd hash : $OLD"
@@ -68,11 +74,21 @@ jobs:
           cp out/app.enc app.enc
 
       - name: Committa och pusha uppdatering
-        if: steps.kolla.outputs.andrad == 'true'
+        env:
+          ANDRAD: ${{ steps.kolla.outputs.andrad }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add app.enc .build-hash
-          [ -f nhl-cache.json ] && git add nhl-cache.json
-          git commit -m "Auto-uppdatering från Excel $(date -u '+%Y-%m-%d %H:%M') UTC"
+          MSG="NHL-statistik"
+          [ -d stats ] && git add stats
+          if [ "$ANDRAD" = "true" ]; then
+            MSG="Auto-uppdatering från Excel"
+            git add app.enc .build-hash
+            [ -f nhl-cache.json ] && git add nhl-cache.json
+          fi
+          if git diff --cached --quiet; then
+            echo "Inget nytt att spara."
+            exit 0
+          fi
+          git commit -m "$MSG $(date -u '+%Y-%m-%d %H:%M') UTC"
           git push
