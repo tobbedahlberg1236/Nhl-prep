@@ -1,5 +1,5 @@
 [
-{"Player": "Jesper Wallstedt", "Lag": "MIN", "GP": 30, "W": 20, "L": 5, "OTL": 5, "SV%": 0.91017, "GAA": 2.2715, "SO": 0},
+{"Player": "Jesper Wallstedt", "Lag": "MIN", "GP": 31, "W": 20, "L": 5, "OTL": 6, "SV%": 0.90734, "GAA": 2.32711, "SO": 0},
 {"Player": "Jake Oettinger", "Lag": "DAL", "GP": 26, "W": 18, "L": 6, "OTL": 1, "SV%": 0.90816, "GAA": 2.13078, "SO": 6},
 {"Player": "Pyotr Kochetkov", "Lag": "CAR", "GP": 21, "W": 18, "L": 2, "OTL": 1, "SV%": 0.91304, "GAA": 1.80568, "SO": 3},
 {"Player": "Linus Ullmark", "Lag": "OTT", "GP": 22, "W": 17, "L": 4, "OTL": 1, "SV%": 0.92776, "GAA": 1.76829, "SO": 1},
@@ -14,9 +14,9 @@
 {"Player": "Andrei Vasilevskiy", "Lag": "TBL", "GP": 25, "W": 13, "L": 8, "OTL": 3, "SV%": 0.89673, "GAA": 2.45798, "SO": 0},
 {"Player": "Juuse Saros", "Lag": "NSH", "GP": 27, "W": 13, "L": 8, "OTL": 5, "SV%": 0.90765, "GAA": 2.62333, "SO": 2},
 {"Player": "Jeremy Swayman", "Lag": "BOS", "GP": 25, "W": 13, "L": 11, "OTL": 1, "SV%": 0.88542, "GAA": 3.19756, "SO": 1},
+{"Player": "Jacob Fowler", "Lag": "MTL", "GP": 22, "W": 12, "L": 6, "OTL": 4, "SV%": 0.90865, "GAA": 2.57185, "SO": 2},
 {"Player": "Darcy Kuemper", "Lag": "LAK", "GP": 21, "W": 11, "L": 8, "OTL": 1, "SV%": 0.8879, "GAA": 3.16791, "SO": 1},
 {"Player": "Ukko-Pekka Luukkonen", "Lag": "BUF", "GP": 20, "W": 11, "L": 6, "OTL": 3, "SV%": 0.8861, "GAA": 3.13547, "SO": 1},
-{"Player": "Jacob Fowler", "Lag": "MTL", "GP": 21, "W": 11, "L": 6, "OTL": 4, "SV%": 0.90674, "GAA": 2.55282, "SO": 2},
 {"Player": "Cam Talbot", "Lag": "CBJ", "GP": 19, "W": 10, "L": 6, "OTL": 1, "SV%": 0.89775, "GAA": 2.76171, "SO": 0},
 {"Player": "Adin Hill", "Lag": "VGK", "GP": 18, "W": 10, "L": 2, "OTL": 5, "SV%": 0.89842, "GAA": 2.58769, "SO": 0},
 {"Player": "Stuart Skinner", "Lag": "WPG", "GP": 23, "W": 10, "L": 7, "OTL": 5, "SV%": 0.89103, "GAA": 3.12257, "SO": 0},
