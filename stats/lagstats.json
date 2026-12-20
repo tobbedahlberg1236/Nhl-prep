@@ -1,6 +1,6 @@
 [
 {"Lag": "Anaheim Ducks", "LagId": 24, "PP%": 0.333333, "BP%": 0.741667, "Skott/m": 26.56757, "SkottEmot/m": 25.48649, "Tekning%": 0.462566, "GM/m": 3.64865, "IM/m": 3.7027},
-{"Lag": "Boston Bruins", "LagId": 6, "PP%": 0.227273, "BP%": 0.796748, "Skott/m": 26.47222, "SkottEmot/m": 28.0, "Tekning%": 0.54431, "GM/m": 3.33333, "IM/m": 3.16667},
+{"Lag": "Boston Bruins", "LagId": 6, "PP%": 0.225225, "BP%": 0.796748, "Skott/m": 27.13889, "SkottEmot/m": 28.72222, "Tekning%": 0.539077, "GM/m": 3.33333, "IM/m": 3.16667},
 {"Lag": "Buffalo Sabres", "LagId": 7, "PP%": 0.145455, "BP%": 0.75, "Skott/m": 27.11429, "SkottEmot/m": 27.54286, "Tekning%": 0.464824, "GM/m": 3.2, "IM/m": 3.25714},
 {"Lag": "Carolina Hurricanes", "LagId": 12, "PP%": 0.245763, "BP%": 0.839623, "Skott/m": 33.94286, "SkottEmot/m": 22.91429, "Tekning%": 0.498095, "GM/m": 4.05714, "IM/m": 2.05714},
 {"Lag": "Columbus Blue Jackets", "LagId": 29, "PP%": 0.175, "BP%": 0.764045, "Skott/m": 26.76471, "SkottEmot/m": 28.76471, "Tekning%": 0.5132, "GM/m": 2.61765, "IM/m": 3.23529},
@@ -19,7 +19,7 @@
 {"Lag": "New York Islanders", "LagId": 2, "PP%": 0.16129, "BP%": 0.821782, "Skott/m": 27.05714, "SkottEmot/m": 29.68571, "Tekning%": 0.538705, "GM/m": 2.82857, "IM/m": 2.8},
 {"Lag": "New York Rangers", "LagId": 3, "PP%": 0.226415, "BP%": 0.826087, "Skott/m": 25.83333, "SkottEmot/m": 27.77778, "Tekning%": 0.527817, "GM/m": 2.77778, "IM/m": 3.13889},
 {"Lag": "Ottawa Senators", "LagId": 9, "PP%": 0.115385, "BP%": 0.811475, "Skott/m": 25.55263, "SkottEmot/m": 26.21053, "Tekning%": 0.537896, "GM/m": 3.15789, "IM/m": 2.73684},
-{"Lag": "Philadelphia Flyers", "LagId": 4, "PP%": 0.186441, "BP%": 0.773585, "Skott/m": 24.36842, "SkottEmot/m": 26.68421, "Tekning%": 0.501226, "GM/m": 2.73684, "IM/m": 3.10526},
+{"Lag": "Philadelphia Flyers", "LagId": 4, "PP%": 0.186441, "BP%": 0.775701, "Skott/m": 25.15789, "SkottEmot/m": 27.28947, "Tekning%": 0.505243, "GM/m": 2.73684, "IM/m": 3.10526},
 {"Lag": "Pittsburgh Penguins", "LagId": 5, "PP%": 0.173469, "BP%": 0.791209, "Skott/m": 27.72222, "SkottEmot/m": 28.0, "Tekning%": 0.487382, "GM/m": 3.02778, "IM/m": 3.38889},
 {"Lag": "Seattle Kraken", "LagId": 55, "PP%": 0.2, "BP%": 0.71134, "Skott/m": 24.5, "SkottEmot/m": 30.85294, "Tekning%": 0.50721, "GM/m": 3.35294, "IM/m": 3.61765},
 {"Lag": "San Jose Sharks", "LagId": 28, "PP%": 0.225564, "BP%": 0.694656, "Skott/m": 27.64103, "SkottEmot/m": 30.25641, "Tekning%": 0.46629, "GM/m": 2.76923, "IM/m": 3.69231},
