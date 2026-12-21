@@ -14,10 +14,10 @@
 {"Player": "Andrei Vasilevskiy", "Lag": "TBL", "GP": 25, "W": 13, "L": 8, "OTL": 3, "SV%": 0.89673, "GAA": 2.45798, "SO": 0},
 {"Player": "Juuse Saros", "Lag": "NSH", "GP": 27, "W": 13, "L": 8, "OTL": 5, "SV%": 0.90765, "GAA": 2.62333, "SO": 2},
 {"Player": "Jeremy Swayman", "Lag": "BOS", "GP": 26, "W": 13, "L": 12, "OTL": 1, "SV%": 0.88588, "GAA": 3.19, "SO": 1},
+{"Player": "Ukko-Pekka Luukkonen", "Lag": "BUF", "GP": 21, "W": 12, "L": 6, "OTL": 3, "SV%": 0.88828, "GAA": 3.07817, "SO": 1},
 {"Player": "Jacob Fowler", "Lag": "MTL", "GP": 22, "W": 12, "L": 6, "OTL": 4, "SV%": 0.90865, "GAA": 2.57185, "SO": 2},
 {"Player": "Darcy Kuemper", "Lag": "LAK", "GP": 21, "W": 11, "L": 8, "OTL": 1, "SV%": 0.8879, "GAA": 3.16791, "SO": 1},
 {"Player": "Stuart Skinner", "Lag": "WPG", "GP": 25, "W": 11, "L": 8, "OTL": 5, "SV%": 0.8928, "GAA": 3.11747, "SO": 0},
-{"Player": "Ukko-Pekka Luukkonen", "Lag": "BUF", "GP": 20, "W": 11, "L": 6, "OTL": 3, "SV%": 0.8861, "GAA": 3.13547, "SO": 1},
 {"Player": "Cam Talbot", "Lag": "CBJ", "GP": 19, "W": 10, "L": 6, "OTL": 1, "SV%": 0.89775, "GAA": 2.76171, "SO": 0},
 {"Player": "Adin Hill", "Lag": "VGK", "GP": 18, "W": 10, "L": 2, "OTL": 5, "SV%": 0.89842, "GAA": 2.58769, "SO": 0},
 {"Player": "Spencer Knight", "Lag": "CHI", "GP": 26, "W": 10, "L": 14, "OTL": 1, "SV%": 0.88394, "GAA": 3.53841, "SO": 0},
@@ -81,5 +81,6 @@
 {"Player": "Arvid Soderblom", "Lag": "CHI", "GP": 5, "W": 0, "L": 3, "OTL": 1, "SV%": 0.84211, "GAA": 4.67041, "SO": 0},
 {"Player": "Arsenii Sergeev", "Lag": "CGY", "GP": 1, "W": 0, "L": 1, "OTL": 0, "SV%": 0.85294, "GAA": 5.0, "SO": 0},
 {"Player": "Matt Murray", "Lag": "NSH", "GP": 1, "W": 0, "L": 0, "OTL": 1, "SV%": 0.9, "GAA": 1.84758, "SO": 0},
+{"Player": "Carter George", "Lag": "LAK", "GP": 1, "W": 0, "L": 1, "OTL": 0, "SV%": 0.89655, "GAA": 3.06383, "SO": 0},
 {"Player": "Cooper Black", "Lag": "FLA", "GP": 1, "W": 0, "L": 1, "OTL": 0, "SV%": 0.85714, "GAA": 3.15328, "SO": 0}
 ]
