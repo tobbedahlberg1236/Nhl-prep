@@ -1,5 +1,5 @@
 [
-{"Lag": "Anaheim Ducks", "LagId": 24, "PP%": 0.316239, "BP%": 0.747967, "Skott/m": 26.15385, "SkottEmot/m": 24.79487, "Tekning%": 0.457393, "GM/m": 3.58974, "IM/m": 3.61538},
+{"Lag": "Anaheim Ducks", "LagId": 24, "PP%": 0.310924, "BP%": 0.746032, "Skott/m": 26.92308, "SkottEmot/m": 25.38462, "Tekning%": 0.45664, "GM/m": 3.58974, "IM/m": 3.61538},
 {"Lag": "Boston Bruins", "LagId": 6, "PP%": 0.230088, "BP%": 0.784, "Skott/m": 26.91892, "SkottEmot/m": 28.59459, "Tekning%": 0.536552, "GM/m": 3.2973, "IM/m": 3.21622},
 {"Lag": "Buffalo Sabres", "LagId": 7, "PP%": 0.141593, "BP%": 0.754386, "Skott/m": 27.05405, "SkottEmot/m": 27.7027, "Tekning%": 0.464167, "GM/m": 3.27027, "IM/m": 3.21622},
 {"Lag": "Carolina Hurricanes", "LagId": 12, "PP%": 0.25, "BP%": 0.844037, "Skott/m": 33.97222, "SkottEmot/m": 22.97222, "Tekning%": 0.497232, "GM/m": 3.97222, "IM/m": 2.11111},
@@ -21,14 +21,14 @@
 {"Lag": "Ottawa Senators", "LagId": 9, "PP%": 0.115385, "BP%": 0.811475, "Skott/m": 25.55263, "SkottEmot/m": 26.23684, "Tekning%": 0.537896, "GM/m": 3.15789, "IM/m": 2.73684},
 {"Lag": "Philadelphia Flyers", "LagId": 4, "PP%": 0.193277, "BP%": 0.777778, "Skott/m": 25.02564, "SkottEmot/m": 27.33333, "Tekning%": 0.505581, "GM/m": 2.74359, "IM/m": 3.12821},
 {"Lag": "Pittsburgh Penguins", "LagId": 5, "PP%": 0.166667, "BP%": 0.795699, "Skott/m": 27.86486, "SkottEmot/m": 27.81081, "Tekning%": 0.488932, "GM/m": 3.02703, "IM/m": 3.40541},
-{"Lag": "Seattle Kraken", "LagId": 55, "PP%": 0.2, "BP%": 0.71, "Skott/m": 24.0, "SkottEmot/m": 30.19444, "Tekning%": 0.508712, "GM/m": 3.33333, "IM/m": 3.69444},
-{"Lag": "San Jose Sharks", "LagId": 28, "PP%": 0.225564, "BP%": 0.694656, "Skott/m": 26.95, "SkottEmot/m": 29.55, "Tekning%": 0.46629, "GM/m": 2.825, "IM/m": 3.65},
+{"Lag": "Seattle Kraken", "LagId": 55, "PP%": 0.204082, "BP%": 0.696078, "Skott/m": 24.75, "SkottEmot/m": 30.66667, "Tekning%": 0.509611, "GM/m": 3.33333, "IM/m": 3.69444},
+{"Lag": "San Jose Sharks", "LagId": 28, "PP%": 0.237037, "BP%": 0.69403, "Skott/m": 27.5, "SkottEmot/m": 30.175, "Tekning%": 0.466188, "GM/m": 2.825, "IM/m": 3.65},
 {"Lag": "St. Louis Blues", "LagId": 19, "PP%": 0.227723, "BP%": 0.763636, "Skott/m": 26.20513, "SkottEmot/m": 30.35897, "Tekning%": 0.487614, "GM/m": 3.30769, "IM/m": 3.20513},
 {"Lag": "Tampa Bay Lightning", "LagId": 14, "PP%": 0.1875, "BP%": 0.778947, "Skott/m": 28.67568, "SkottEmot/m": 24.97297, "Tekning%": 0.496234, "GM/m": 3.10811, "IM/m": 2.89189},
 {"Lag": "Toronto Maple Leafs", "LagId": 10, "PP%": 0.234694, "BP%": 0.794872, "Skott/m": 26.69231, "SkottEmot/m": 29.58974, "Tekning%": 0.538855, "GM/m": 2.76923, "IM/m": 3.35897},
 {"Lag": "Utah Mammoth", "LagId": 68, "PP%": 0.258065, "BP%": 0.745902, "Skott/m": 28.53846, "SkottEmot/m": 25.71795, "Tekning%": 0.54442, "GM/m": 3.12821, "IM/m": 3.28205},
 {"Lag": "Vancouver Canucks", "LagId": 23, "PP%": 0.205128, "BP%": 0.594828, "Skott/m": 23.0, "SkottEmot/m": 29.69231, "Tekning%": 0.486601, "GM/m": 2.58974, "IM/m": 4.23077},
-{"Lag": "Vegas Golden Knights", "LagId": 54, "PP%": 0.286885, "BP%": 0.789474, "Skott/m": 28.42105, "SkottEmot/m": 25.28947, "Tekning%": 0.505238, "GM/m": 3.34211, "IM/m": 2.86842},
+{"Lag": "Vegas Golden Knights", "LagId": 54, "PP%": 0.288, "BP%": 0.793814, "Skott/m": 29.05263, "SkottEmot/m": 26.0, "Tekning%": 0.506766, "GM/m": 3.34211, "IM/m": 2.86842},
 {"Lag": "Winnipeg Jets", "LagId": 52, "PP%": 0.221154, "BP%": 0.759259, "Skott/m": 27.20513, "SkottEmot/m": 29.41026, "Tekning%": 0.478502, "GM/m": 3.02564, "IM/m": 3.10256},
 {"Lag": "Washington Capitals", "LagId": 15, "PP%": 0.25, "BP%": 0.786408, "Skott/m": 28.91176, "SkottEmot/m": 25.55882, "Tekning%": 0.483988, "GM/m": 3.55882, "IM/m": 3.29412}
 ]
