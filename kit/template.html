@@ -231,6 +231,11 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .pos{position:absolute;top:4px;right:7px;font:600 10px Barlow;color:var(--faint);letter-spacing:.06em}
 .tile.start .pos{color:var(--gold)}
 .tile.empty{cursor:default;opacity:.4}
+/* Kontrakt uppe till höger */
+.tile .trc{position:absolute;top:4px;right:6px;display:flex;gap:5px;align-items:center;z-index:1}
+.tile .trc .pos{position:static}
+.tile .ctr{font:600 10px/1 Barlow;color:var(--faint);letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .ctr.exp{color:#e8a825}
 /* Målvakter */
 .row.g{margin-top:8px;position:relative}
 .row.g::before{content:"";position:absolute;left:26px;right:0;top:-7px;border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent)}
@@ -576,6 +581,13 @@ function flagHTML(f){
 function flagsHTML(list){ return list.length?`<div class="flags">${list.map(flagHTML).join("")}</div>`:""; }
 function flagDot(list){ if(!list.length) return ""; const c=list[0].c; return `<span class="fdot ${c}" title="${list.length} nyckelnotis(er)">${list.length>1?list.length:""}</span>`; }
 
+/* Kontraktets sista säsong, t.ex. "26/27". Går det ut efter innevarande säsong markeras det. */
+const CUR_SEASON=(()=>{const d=new Date(),y=d.getFullYear()%100,s=d.getMonth()>=7?y:y-1;return String(s).padStart(2,"0")+"/"+String(s+1).padStart(2,"0");})();
+function ctrHTML(rp){
+  const c=rp&&rp.contract?String(rp.contract).trim():""; if(!c) return "";
+  const exp=c===CUR_SEASON;
+  return `<span class="ctr${exp?" exp":""}" title="Kontrakt t.o.m. ${esc(c)}${exp?" – går ut efter säsongen":""}">kontr. ${esc(c)}</span>`;
+}
 function tileHTML(p, side, short, gi, si, spos){
   const at = gi===undefined?"":` data-g="${gi}" data-i="${si}"`;
   if(!p) return `<div class="tile empty" data-side="${side}"${at}></div>`;
@@ -586,7 +598,7 @@ function tileHTML(p, side, short, gi, si, spos){
   const pAge = rp&&rp.age ? ` <span class="age">${esc(rp.age)} år</span>` : "";
   const pLast = rp&&rp.lastSeason ? `<div class="st2"><b>${esc(rp.lastSeason)}</b></div>` : "";
   return `<div class="tile${start?" start":""}" data-key="${esc(p.key)}" data-side="${side}" data-no="${esc(p.no)}"${at}>
-    ${/målv/i.test(pos)||/start|reserv/i.test(pos)?`<span class="pos">${start?"START":"RESERV"}</span>`:""}
+    <div class="trc">${ctrHTML(rp)}${/målv/i.test(pos)||/start|reserv/i.test(pos)?`<span class="pos">${start?"START":"RESERV"}</span>`:""}</div>
     ${flagDot(flagsOfFields((DATA.cards[p.key]||{}).fields))}
     <div class="no" data-nr="${side}|${esc(p.no)}">${noHTML(sideTeam(side),p.no)}</div>
     <div class="info">
