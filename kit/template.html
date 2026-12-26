@@ -231,6 +231,9 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .pos{position:absolute;top:4px;right:7px;font:600 10px Barlow;color:var(--faint);letter-spacing:.06em}
 .tile.start .pos{color:var(--gold)}
 .tile.empty{cursor:default;opacity:.4}
+.extl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.extl a{font:600 13px Barlow;color:var(--text);text-decoration:none;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--tile)}
+.extl a:hover,.extl a:active{border-color:var(--c);background:var(--tile-h)}
 .club{color:#6cb4e4;font-weight:600}
 .draftl,.draftl .hfl,.draftl .hfv{color:#e5534b}
 /* Kontrakt uppe till höger */
@@ -532,12 +535,29 @@ function researchHTML(name,ab,cc,pid){
   if(cc==="SE") L.push(["Svensk media",gq(q+" hockey",NEWS30+"&hl=sv&gl=se&lr=lang_sv")]);
   return `<div class="rlinks"><h3>Research</h3>${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
 }
+/* Direktlänkar till lagsidor på Eliteprospects och Hockey-Reference */
+const EP_TEAM={ANA:"1580/anaheim-ducks",BOS:"52/boston-bruins",BUF:"53/buffalo-sabres",CGY:"54/calgary-flames",CAR:"55/carolina-hurricanes",
+ CHI:"56/chicago-blackhawks",COL:"57/colorado-avalanche",CBJ:"58/columbus-blue-jackets",DAL:"59/dallas-stars",DET:"60/detroit-red-wings",
+ EDM:"61/edmonton-oilers",FLA:"62/florida-panthers",LAK:"79/los-angeles-kings",MIN:"63/minnesota-wild",MTL:"64/montreal-canadiens",
+ NSH:"65/nashville-predators",NJD:"66/new-jersey-devils",NYI:"67/new-york-islanders",NYR:"68/new-york-rangers",OTT:"69/ottawa-senators",
+ PHI:"70/philadelphia-flyers",PIT:"71/pittsburgh-penguins",SJS:"73/san-jose-sharks",SEA:"27336/seattle-kraken",STL:"74/st-louis-blues",
+ TBL:"75/tampa-bay-lightning",TOR:"76/toronto-maple-leafs",UTA:"40261/utah-mammoth",VAN:"77/vancouver-canucks",VGK:"22211/vegas-golden-knights",
+ WSH:"78/washington-capitals",WPG:"9966/winnipeg-jets"};
+const HR_ABBR={VGK:"VEG"};
+const SEASON_END=(()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();})();
+function teamExtLinks(ab){
+  const L=[];
+  if(EP_TEAM[ab]) L.push(["Eliteprospects",`https://www.eliteprospects.com/team/${EP_TEAM[ab]}/${SEASON_END-1}-${SEASON_END}`]);
+  if(ab) L.push(["Hockey-Reference",`https://www.hockey-reference.com/teams/${HR_ABBR[ab]||ab}/${SEASON_END}.html`]);
+  return L;
+}
+function teamExtHTML(ab){ const L=teamExtLinks(ab); return L.length?`<div class="extl">${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`:""; }
 function teamResearchHTML(ab){
   const t=(typeof TEAMS!=="undefined"&&TEAMS[ab])||null; if(!t) return "";
   const q=`"${t[0]}"`, b=BEAT[ab];
   const L=[["Nyheter 30 d",gq(q,NEWS30)],["Citat tränaren",gq(`${q} coach (said OR says)`,NEWS30)],["Skador",gq(`${q} injury`,NEWS30)],
     ["Daily Faceoff – kedjor",`https://www.dailyfaceoff.com/teams/${t[3]}/line-combinations`],["PuckPedia – lönetak",gq(`${t[0]} site:puckpedia.com`)],
-    ["NHL.com",`https://www.nhl.com/${t[1]}/`],["Hockey-Reference",gq(`${t[0]} site:hockey-reference.com`)]];
+    ["NHL.com",`https://www.nhl.com/${t[1]}/`],...teamExtLinks(ab)];
   if(b) L.push([b[0],gq(`${t[1]} site:${b[1]}`,NEWS30)]);
   return `<div class="rlinks"><h3>Research</h3>${L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
 }
@@ -774,7 +794,7 @@ function openTeam(side){
       return it.length?`<div class="nsec">Senaste nytt</div>${it.map(itemHTML).join("")}`:"";})()}${teamResearchHTML(f.abbr||NAME2ABBR[t.name])}`;
   show(c, `<div class="chead"><span class="grab"></span>
       <div><div class="team">Lagkort</div><div class="cname">${esc(t.name)}</div>
-      ${t.standing?`<div class="meta">${esc(t.standing)}</div>`:""}</div>
+      ${t.standing?`<div class="meta">${esc(t.standing)}</div>`:""}${teamExtHTML(f.abbr||NAME2ABBR[t.name])}</div>
       <button class="close" aria-label="Stäng">×</button></div>
     <div class="cbody">${body}</div>`);
 }
