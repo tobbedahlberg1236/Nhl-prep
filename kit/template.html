@@ -271,6 +271,9 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
 .sec{padding:10px 0;border-top:1px solid var(--line);break-inside:avoid}
 .sec.wide{grid-column:1/-1}
+[data-cat]{border-left:3px solid var(--sc);padding-left:12px}
+[data-cat]>h3{color:var(--sc)}
+[data-cat] li::before{background:color-mix(in srgb,var(--sc) 70%,transparent)}
 h3{font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 ul{list-style:none}
 li{font-size:15px;line-height:1.45;padding-left:14px;position:relative;margin:2px 0}
@@ -707,6 +710,10 @@ function render(){
 
 /* ---- Kort ---- */
 const bd=document.getElementById("bd"), cardEl=document.getElementById("card");
+/* Färg per kategori på spelarkortet (rubrik + kant). Röd och blå är reserverade för draft och lagnamn. */
+const CATCOL={"aktuellt":"#f08a3c","kan hända":"#f5b971","statistik":"#3fb37f","denna säsong":"#3fb37f","tillfälligt":"#e8d34a",
+  "karriär":"#a98bf0","meriter":"#c9a14a","bakgrund":"#9aa4b2","klubbar":"#9aa4b2","sagt om":"#3cc4c4","familj":"#e08fb0"};
+function catAttr(h){ const c=CATCOL[String(h).replace(/<[^>]*>/g,"").trim().toLowerCase()]; return c?` data-cat style="--sc:${c}"`:""; }
 const ORDER_MAIN=["Aktuellt","Kan hända","Statistik","Denna säsong","Tillfälligt"];
 const ORDER_BACK=["Karriär","Meriter","Bakgrund","Sagt om","Familj"];
 
@@ -719,7 +726,7 @@ function openPlayer(key, side){
   const t=DATA.teams[side], c=teamColor(t), card=DATA.cards[key]||{}, p=playerFromLineup(key)||{};
   const F=card.fields||{};
   const name=p.name||card.nameCaps||"";
-  const sec=(k,wide)=>F[k]?`<div class="sec${wide?" wide":""}"><h3>${esc(k)}</h3>${ul(F[k],/klubbar/i.test(k))}</div>`:"";
+  const sec=(k,wide)=>F[k]?`<div class="sec${wide?" wide":""}"${catAttr(k)}><h3>${esc(k)}</h3>${ul(F[k],/klubbar/i.test(k))}</div>`:"";
   // Hårdfakta-block: hämta fysisk data och kontrakt från truppen
   const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
   const hfItems=[
@@ -754,7 +761,7 @@ function openTeam(side){
   const t=DATA.teams[side], c=teamColor(t), f=t.facts||{};
   const kv=[["Tränare",f.coach],["Assisterande",f.assistants],["Målvaktstränare",f.goalieCoach],["General manager",f.gm],["Kapten",f.captain],
     ["Tabell",f.table],["Form",f.l10],["Hemma/borta",f.homeAway],["PP/BP",f.special]].filter(x=>x[1]);
-  const sec=(h,v,wide)=>v?`<div class="sec${wide?" wide":""}"><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
+  const sec=(h,v,wide)=>v?`<div class="sec${wide?" wide":""}"${catAttr(h)}><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
   const body=`${f.bullets?`<div class="send"><h3>Att ta upp</h3>${ul(f.bullets)}</div>`:""}
     <div class="cgrid">
       <div class="sec wide"><h3>Fakta</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v.split(/\s*\|\s*/)[0])}</dd>`).join("")}</dl></div>
@@ -1004,7 +1011,7 @@ function rosterPlayer(p,c){
   const kv=[["Född",born],["I laget sedan",p.since],["Kontrakt t.o.m.",p.contract+(p.cap?" · "+p.cap:"")],["Draft",p.draft]].filter(x=>x[1]&&x[1].trim()&&x[1].trim()!=="·");
   const stat = p.grp==="G" ? (p.gp?`${p.gp} m i år`:"") : (p.gp!==""?`${p.gp} m: ${p.g||0}+${p.a||0}=${p.tp||0}`:"");
   const st=[stat?`<b>${esc(stat)}</b>`:"", p.lastSeason?`<span>Fjol</span> ${esc(p.lastSeason)}`:"", p.pp?`<span>PP</span> ${esc(p.pp)}`:"", p.streak?`<span>Svit</span> ${esc(p.streak)}`:"", p.statSpec?`<span>Spec</span> ${esc(p.statSpec)}`:""].filter(Boolean).join(" · ");
-  const sec=(h,v,cls)=>v?`<div class="f ${cls||""}"><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
+  const sec=(h,v,cls)=>v?`<div class="f ${cls||""}"${catAttr(h)}><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
   const awards=[p.awards,p.indAwards?("Individuellt: "+p.indAwards):""].filter(Boolean).join(" | ");
   const slot=p.slot?`<span class="slot">${esc(p.slot)}</span>`:(curRoster===DATA.teams.H.name||curRoster===DATA.teams.B.name?`<span class="slot no">UTANFÖR</span>`:"");
   return `<div class="pl${(!p.slot&&(curRoster===DATA.teams.H.name||curRoster===DATA.teams.B.name))?" out":""}">
@@ -1064,7 +1071,7 @@ function openRosterCard(team,no){
   const statLine=[stat, p.lastSeason?"Fjol "+p.lastSeason:"", p.pp?"PP: "+p.pp:"", p.streak?"Svit: "+p.streak:"", p.statSpec?p.statSpec:""].filter(Boolean).join(" | ");
   const bg=[p.pob?"Född: "+p.pob+(p.dob?" ("+p.dob+")":""):"", (p.h&&p.w)?"Längd/vikt: "+p.h+" cm / "+p.w+" kg":"", p.draft?"Draft: "+p.draft:"", p.contract?"Kontrakt t.o.m.: "+p.contract+(p.cap?" · "+p.cap:""):"", p.clubs?"Klubbar: "+p.clubs:""].filter(Boolean).join("\n");
   const awards=[p.awards?"Utmärkelser: "+p.awards:"", p.indAwards?"Individuellt: "+p.indAwards:""].filter(Boolean).join("\n");
-  const sec=(k,v,wide)=>v?`<div class="sec${wide?" wide":""}"><h3>${esc(k)}</h3>${ul(v,/klubbar/i.test(k))}</div>`:"";
+  const sec=(k,v,wide)=>v?`<div class="sec${wide?" wide":""}"${catAttr(k)}><h3>${esc(k)}</h3>${ul(v,/klubbar/i.test(k))}</div>`:"";
   show(c, `<div class="chead"><span class="grab"></span>
       <div class="bigno">${noHTML(team,p.no)}</div>
       <div><div class="team">${esc(team)} ${flag(p.flag)}</div>
