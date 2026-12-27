@@ -673,6 +673,24 @@ def facts_for(side, team):
         f["special"] = SPECIAL[side]
     return f
 
+def hr_ids():
+    """Hockey-Reference-id för spelarna på sidan (stats/hrids.json från hrids.py). Saknas något gissar sidan."""
+    import os
+    try:
+        H = json.load(open(os.path.join("stats", "hrids.json")))
+    except Exception:
+        return {}
+    fold = lambda n: " ".join("".join(c for c in unicodedata.normalize("NFKD", n or "") if not unicodedata.combining(c)).lower().replace(".", " ").replace("-", " ").split())
+    out = {}
+    for team in (rosters or {}).values():
+        for p in team.get("players", []):
+            h = H.get("byName", {}).get(fold(p.get("name", "")))
+            if h: out[fold(p["name"])] = h
+    for p in ((NHL or {}).get("match") or {}).get("players", {}).values():
+        h = H.get("byId", {}).get(str(p.get("id")))
+        if h: out["#" + str(p["id"])] = h
+    return out
+
 data = {
     "checks": CHECKS,
     "built": int(datetime.datetime.now().timestamp()),
@@ -687,6 +705,7 @@ data = {
     "rosters": rosters,
     "numfix": NUMFIX,
     "nhl": NHL,
+    "hr": hr_ids(),
     "myTeams": [s(wb["Lagfakta"].cell(r, 1).value) for r in range(4, wb["Lagfakta"].max_row + 1) if s(wb["Lagfakta"].cell(r, 1).value)],
 }
 

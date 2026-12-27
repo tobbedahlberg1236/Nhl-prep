@@ -545,6 +545,20 @@ const EP_TEAM={ANA:"1580/anaheim-ducks",BOS:"52/boston-bruins",BUF:"53/buffalo-s
  WSH:"78/washington-capitals",WPG:"9966/winnipeg-jets"};
 const HR_ABBR={VGK:"VEG"};
 const SEASON_END=(()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear();})();
+/* Hockey-Reference gamelog för en spelare: id från Wikidata (via bygget), annars gissat enligt HR:s mönster */
+function hrFold(n){ return String(n||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[.\-]/g," ").replace(/\s+/g," ").trim(); }
+function hrId(name,pid){
+  const H=(DATA&&DATA.hr)||{};
+  if(pid&&H["#"+pid]) return H["#"+pid];
+  const k=hrFold(name); if(H[k]) return H[k];
+  const parts=k.replace(/[^a-z ]/g,"").split(" ").filter(Boolean); if(parts.length<2) return "";
+  const last=parts.slice(1).join(""), first=parts[0];
+  return last[0]+"/"+last.slice(0,5)+first.slice(0,2)+"01";
+}
+function hrGamelogHTML(name,pid){
+  const id=hrId(name,pid); if(!id) return "";
+  return `<div class="extl"><a href="https://www.hockey-reference.com/players/${esc(id)}/gamelog/${SEASON_END}/" target="_blank" rel="noopener">Gamelog · Hockey-Reference ↗</a></div>`;
+}
 function teamExtLinks(ab){
   const L=[];
   if(EP_TEAM[ab]) L.push(["Eliteprospects",`https://www.eliteprospects.com/team/${EP_TEAM[ab]}/${SEASON_END-1}-${SEASON_END}`]);
@@ -772,6 +786,7 @@ function openPlayer(key, side){
         ${card.pron?`<div class="pron">[${esc(card.pron)}]</div>`:""}
         ${card.meta?`<div class="meta">${esc(card.meta)}</div>`:""}
         ${p.stat?`<div class="meta">${esc(p.stat)}</div>`:""}
+        ${hrGamelogHTML(name||(rp&&rp.name),(NHL&&NHL.match?(nhlP(side,p.no||card.no||"",name)||{}).id:null))}
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${annCardHTML(key)}
@@ -1099,6 +1114,7 @@ function openRosterCard(team,no){
         ${p.pron?`<div class="pron">[${esc(p.pron)}]</div>`:""}
         <div class="meta">${esc(meta)}</div>
         ${statLine?`<div class="meta">${esc(statLine)}</div>`:""}
+        ${hrGamelogHTML(p.name,(side&&NHL&&NHL.match?(nhlP(side,p.no,p.name)||{}).id:null))}
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}

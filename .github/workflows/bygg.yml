@@ -37,6 +37,11 @@ jobs:
         timeout-minutes: 8
         run: python3 -I kit/nhlstats.py stats
 
+      - name: Hämta Hockey-Reference-id (Wikidata, var tredje dag)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 -I kit/hrids.py
+
       - name: Kolla om Excel ändrats sedan senaste bygget
         id: kolla
         run: |
@@ -45,7 +50,7 @@ jobs:
           SHIFT=$(date -u -d '-8 hours' '+%F %H')
           SLOT=$([ "${SHIFT#* }" -lt 8 ] && echo a || echo b)
           # + byggkoden och statistiken: ny statistik, ändrad mall eller byggskript ger också ett nytt bygge direkt
-          KIT=$(cat kit/build.py kit/nhldata.py kit/nhlstats.py kit/template.html kit/relay.txt stats/spelare.json stats/malvakter.json stats/lagstats.json 2>/dev/null | md5sum | cut -c1-8)
+          KIT=$(cat kit/build.py kit/nhldata.py kit/nhlstats.py kit/template.html kit/relay.txt stats/spelare.json stats/malvakter.json stats/lagstats.json stats/hrids.json kit/hrids.py 2>/dev/null | md5sum | cut -c1-8)
           NEW="$(md5sum data/nhl.xlsx | cut -d' ' -f1) ${SHIFT% *}$SLOT $KIT"
           OLD=$(cat .build-hash 2>/dev/null || echo "")
           echo "Senast byggd hash : $OLD"
