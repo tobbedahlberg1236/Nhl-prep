@@ -1,5 +1,5 @@
 [
-{"Lag": "Anaheim Ducks", "LagId": 24, "PP%": 0.303279, "BP%": 0.751938, "Skott/m": 26.21951, "SkottEmot/m": 25.19512, "Tekning%": 0.456541, "GM/m": 3.56098, "IM/m": 3.63415},
+{"Lag": "Anaheim Ducks", "LagId": 24, "PP%": 0.300813, "BP%": 0.75, "Skott/m": 27.02439, "SkottEmot/m": 25.78049, "Tekning%": 0.456336, "GM/m": 3.56098, "IM/m": 3.63415},
 {"Lag": "Boston Bruins", "LagId": 6, "PP%": 0.239316, "BP%": 0.778626, "Skott/m": 26.58974, "SkottEmot/m": 28.69231, "Tekning%": 0.5331, "GM/m": 3.35897, "IM/m": 3.12821},
 {"Lag": "Buffalo Sabres", "LagId": 7, "PP%": 0.135593, "BP%": 0.764706, "Skott/m": 27.10256, "SkottEmot/m": 27.58974, "Tekning%": 0.46456, "GM/m": 3.28205, "IM/m": 3.23077},
 {"Lag": "Carolina Hurricanes", "LagId": 12, "PP%": 0.255814, "BP%": 0.834783, "Skott/m": 33.74359, "SkottEmot/m": 22.61538, "Tekning%": 0.497434, "GM/m": 4.20513, "IM/m": 2.15385},
@@ -25,7 +25,7 @@
 {"Lag": "San Jose Sharks", "LagId": 28, "PP%": 0.226027, "BP%": 0.712329, "Skott/m": 27.04651, "SkottEmot/m": 29.97674, "Tekning%": 0.468935, "GM/m": 2.83721, "IM/m": 3.5814},
 {"Lag": "St. Louis Blues", "LagId": 19, "PP%": 0.216981, "BP%": 0.758621, "Skott/m": 26.29268, "SkottEmot/m": 30.09756, "Tekning%": 0.488017, "GM/m": 3.26829, "IM/m": 3.26829},
 {"Lag": "Tampa Bay Lightning", "LagId": 14, "PP%": 0.186992, "BP%": 0.780702, "Skott/m": 28.075, "SkottEmot/m": 25.85, "Tekning%": 0.489334, "GM/m": 3.05, "IM/m": 3.025},
-{"Lag": "Toronto Maple Leafs", "LagId": 10, "PP%": 0.232323, "BP%": 0.798319, "Skott/m": 26.17073, "SkottEmot/m": 28.87805, "Tekning%": 0.53794, "GM/m": 2.80488, "IM/m": 3.31707},
+{"Lag": "Toronto Maple Leafs", "LagId": 10, "PP%": 0.235294, "BP%": 0.8, "Skott/m": 26.87805, "SkottEmot/m": 29.63415, "Tekning%": 0.538292, "GM/m": 2.80488, "IM/m": 3.31707},
 {"Lag": "Utah Mammoth", "LagId": 68, "PP%": 0.248062, "BP%": 0.748031, "Skott/m": 28.70732, "SkottEmot/m": 25.58537, "Tekning%": 0.54045, "GM/m": 3.09756, "IM/m": 3.26829},
 {"Lag": "Vancouver Canucks", "LagId": 23, "PP%": 0.196721, "BP%": 0.603306, "Skott/m": 22.90244, "SkottEmot/m": 29.53659, "Tekning%": 0.485122, "GM/m": 2.53659, "IM/m": 4.14634},
 {"Lag": "Vegas Golden Knights", "LagId": 54, "PP%": 0.284615, "BP%": 0.798077, "Skott/m": 28.58537, "SkottEmot/m": 26.07317, "Tekning%": 0.505898, "GM/m": 3.36585, "IM/m": 2.87805},
