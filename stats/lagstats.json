@@ -16,7 +16,7 @@
 {"Lag": "Montréal Canadiens", "LagId": 8, "PP%": 0.165217, "BP%": 0.788321, "Skott/m": 27.39024, "SkottEmot/m": 27.14634, "Tekning%": 0.528858, "GM/m": 2.87805, "IM/m": 3.0},
 {"Lag": "New Jersey Devils", "LagId": 1, "PP%": 0.203125, "BP%": 0.752475, "Skott/m": 30.87805, "SkottEmot/m": 25.80488, "Tekning%": 0.483017, "GM/m": 3.7561, "IM/m": 2.92683},
 {"Lag": "Nashville Predators", "LagId": 18, "PP%": 0.223077, "BP%": 0.888889, "Skott/m": 28.1, "SkottEmot/m": 28.925, "Tekning%": 0.521286, "GM/m": 3.175, "IM/m": 2.85},
-{"Lag": "New York Islanders", "LagId": 2, "PP%": 0.173077, "BP%": 0.810811, "Skott/m": 27.07692, "SkottEmot/m": 29.25641, "Tekning%": 0.532926, "GM/m": 2.87179, "IM/m": 2.79487},
+{"Lag": "New York Islanders", "LagId": 2, "PP%": 0.173077, "BP%": 0.810811, "Skott/m": 26.4, "SkottEmot/m": 28.625, "Tekning%": 0.532926, "GM/m": 2.85, "IM/m": 2.825},
 {"Lag": "New York Rangers", "LagId": 3, "PP%": 0.241379, "BP%": 0.84127, "Skott/m": 25.55, "SkottEmot/m": 27.775, "Tekning%": 0.530464, "GM/m": 2.875, "IM/m": 3.125},
 {"Lag": "Ottawa Senators", "LagId": 9, "PP%": 0.118519, "BP%": 0.821705, "Skott/m": 25.7, "SkottEmot/m": 26.325, "Tekning%": 0.536585, "GM/m": 3.15, "IM/m": 2.7},
 {"Lag": "Philadelphia Flyers", "LagId": 4, "PP%": 0.185484, "BP%": 0.77193, "Skott/m": 24.92683, "SkottEmot/m": 27.53659, "Tekning%": 0.505768, "GM/m": 2.65854, "IM/m": 3.12195},
@@ -30,5 +30,5 @@
 {"Lag": "Vancouver Canucks", "LagId": 23, "PP%": 0.196721, "BP%": 0.603306, "Skott/m": 22.90244, "SkottEmot/m": 29.53659, "Tekning%": 0.485122, "GM/m": 2.53659, "IM/m": 4.14634},
 {"Lag": "Vegas Golden Knights", "LagId": 54, "PP%": 0.284615, "BP%": 0.798077, "Skott/m": 28.58537, "SkottEmot/m": 26.07317, "Tekning%": 0.505898, "GM/m": 3.36585, "IM/m": 2.87805},
 {"Lag": "Winnipeg Jets", "LagId": 52, "PP%": 0.205357, "BP%": 0.763158, "Skott/m": 27.29268, "SkottEmot/m": 29.21951, "Tekning%": 0.4787, "GM/m": 2.95122, "IM/m": 3.12195},
-{"Lag": "Washington Capitals", "LagId": 15, "PP%": 0.257732, "BP%": 0.787037, "Skott/m": 29.08333, "SkottEmot/m": 25.58333, "Tekning%": 0.491237, "GM/m": 3.63889, "IM/m": 3.27778}
+{"Lag": "Washington Capitals", "LagId": 15, "PP%": 0.257732, "BP%": 0.787037, "Skott/m": 28.2973, "SkottEmot/m": 24.94595, "Tekning%": 0.491237, "GM/m": 3.64865, "IM/m": 3.24324}
 ]
