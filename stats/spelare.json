@@ -1,6 +1,6 @@
 [
 {"Player": "Connor McDavid", "Lag": "EDM", "Pos": "C", "GP": 42, "G": 28, "A": 61, "PTS": 89, "+/-": 41, "PIM": 20, "PPG": 4, "PPP": 35, "GWG": 4, "SOG": 119},
-{"Player": "Leon Draisaitl", "Lag": "EDM", "Pos": "C", "GP": 42, "G": 32, "A": 42, "PTS": 74, "+/-": 33, "PIM": 14, "PPG": 13, "PPP": 24, "GWG": 5, "SOG": 152},
+{"Player": "Leon Draisaitl", "Lag": "EDM", "Pos": "C", "GP": 42, "G": 32, "A": 42, "PTS": 74, "+/-": 33, "PIM": 14, "PPG": 13, "PPP": 24, "GWG": 5, "SOG": 153},
 {"Player": "Evan Bouchard", "Lag": "EDM", "Pos": "D", "GP": 42, "G": 16, "A": 45, "PTS": 61, "+/-": 35, "PIM": 16, "PPG": 6, "PPP": 22, "GWG": 4, "SOG": 116},
 {"Player": "Kirill Kaprizov", "Lag": "MIN", "Pos": "L", "GP": 38, "G": 23, "A": 35, "PTS": 58, "+/-": 20, "PIM": 8, "PPG": 10, "PPP": 18, "GWG": 5, "SOG": 98},
 {"Player": "Macklin Celebrini", "Lag": "SJS", "Pos": "C", "GP": 41, "G": 17, "A": 41, "PTS": 58, "+/-": 1, "PIM": 34, "PPG": 6, "PPP": 21, "GWG": 1, "SOG": 150},
@@ -557,7 +557,7 @@
 {"Player": "Stefan Noesen", "Lag": "NJD", "Pos": "R", "GP": 21, "G": 3, "A": 2, "PTS": 5, "+/-": 0, "PIM": 2, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 17},
 {"Player": "Esa Lindell", "Lag": "DAL", "Pos": "D", "GP": 33, "G": 1, "A": 4, "PTS": 5, "+/-": 10, "PIM": 8, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 38},
 {"Player": "Scott Sabourin", "Lag": "TBL", "Pos": "R", "GP": 24, "G": 2, "A": 3, "PTS": 5, "+/-": 6, "PIM": 80, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 16},
-{"Player": "Connor Clifton", "Lag": "BOS", "Pos": "D", "GP": 26, "G": 0, "A": 5, "PTS": 5, "+/-": -5, "PIM": 22, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 26},
+{"Player": "Connor Clifton", "Lag": "BOS", "Pos": "D", "GP": 26, "G": 0, "A": 5, "PTS": 5, "+/-": -5, "PIM": 22, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 27},
 {"Player": "Warren Foegele", "Lag": "OTT", "Pos": "L", "GP": 15, "G": 1, "A": 4, "PTS": 5, "+/-": 4, "PIM": 4, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 16},
 {"Player": "Yakov Trenin", "Lag": "MIN", "Pos": "C", "GP": 30, "G": 0, "A": 5, "PTS": 5, "+/-": -1, "PIM": 10, "PPG": 0, "PPP": 0, "GWG": 0, "SOG": 28},
 {"Player": "Adam Gaudette", "Lag": "SJS", "Pos": "R", "GP": 23, "G": 3, "A": 2, "PTS": 5, "+/-": -5, "PIM": 15, "PPG": 1, "PPP": 1, "GWG": 1, "SOG": 21},

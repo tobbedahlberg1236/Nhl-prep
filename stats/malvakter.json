@@ -1,6 +1,6 @@
 [
 {"Player": "Pyotr Kochetkov", "Lag": "CAR", "GP": 23, "W": 20, "L": 2, "OTL": 1, "SV%": 0.91083, "GAA": 1.82261, "SO": 3},
-{"Player": "Devon Levi", "Lag": "EDM", "GP": 25, "W": 20, "L": 5, "OTL": 0, "SV%": 0.90937, "GAA": 2.42915, "SO": 2},
+{"Player": "Devon Levi", "Lag": "EDM", "GP": 25, "W": 20, "L": 5, "OTL": 0, "SV%": 0.9095, "GAA": 2.42915, "SO": 2},
 {"Player": "Jesper Wallstedt", "Lag": "MIN", "GP": 33, "W": 20, "L": 6, "OTL": 6, "SV%": 0.90389, "GAA": 2.43441, "SO": 0},
 {"Player": "Linus Ullmark", "Lag": "OTT", "GP": 25, "W": 19, "L": 5, "OTL": 1, "SV%": 0.9281, "GAA": 1.80006, "SO": 1},
 {"Player": "Jake Oettinger", "Lag": "DAL", "GP": 30, "W": 19, "L": 8, "OTL": 2, "SV%": 0.90387, "GAA": 2.28463, "SO": 6},
@@ -34,7 +34,7 @@
 {"Player": "Philipp Grubauer", "Lag": "SEA", "GP": 21, "W": 8, "L": 6, "OTL": 4, "SV%": 0.89455, "GAA": 3.05473, "SO": 0},
 {"Player": "Joonas Korpisalo", "Lag": "NYR", "GP": 13, "W": 8, "L": 4, "OTL": 1, "SV%": 0.89333, "GAA": 3.15071, "SO": 1},
 {"Player": "Tristan Jarry", "Lag": "EDM", "GP": 15, "W": 8, "L": 3, "OTL": 4, "SV%": 0.90931, "GAA": 2.4995, "SO": 2},
-{"Player": "Michael DiPietro", "Lag": "BOS", "GP": 15, "W": 8, "L": 5, "OTL": 0, "SV%": 0.92252, "GAA": 2.29523, "SO": 1},
+{"Player": "Michael DiPietro", "Lag": "BOS", "GP": 15, "W": 8, "L": 5, "OTL": 0, "SV%": 0.92271, "GAA": 2.29523, "SO": 1},
 {"Player": "Colten Ellis", "Lag": "BUF", "GP": 16, "W": 8, "L": 5, "OTL": 1, "SV%": 0.88175, "GAA": 3.11477, "SO": 1},
 {"Player": "Nico Daws", "Lag": "NJD,WPG", "GP": 16, "W": 8, "L": 6, "OTL": 0, "SV%": 0.90609, "GAA": 2.59806, "SO": 0},
 {"Player": "Jet Greaves", "Lag": "CBJ", "GP": 21, "W": 8, "L": 12, "OTL": 0, "SV%": 0.88656, "GAA": 3.40557, "SO": 1},
