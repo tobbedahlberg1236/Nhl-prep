@@ -67,7 +67,7 @@
 {"Player": "Drew Commesso", "Lag": "CHI", "GP": 8, "W": 3, "L": 4, "OTL": 0, "SV%": 0.90769, "GAA": 2.54477, "SO": 0},
 {"Player": "Ilya Nabokov", "Lag": "COL", "GP": 5, "W": 3, "L": 2, "OTL": 0, "SV%": 0.89781, "GAA": 2.79519, "SO": 0},
 {"Player": "Kevin Lankinen", "Lag": "VAN", "GP": 17, "W": 2, "L": 12, "OTL": 0, "SV%": 0.84085, "GAA": 4.50767, "SO": 0},
-{"Player": "Clay Stevenson", "Lag": "WPG,WSH", "GP": 6, "W": 2, "L": 3, "OTL": 0, "SV%": 0.8777, "GAA": 3.12899, "SO": 0},
+{"Player": "Clay Stevenson", "Lag": "WSH,WPG", "GP": 6, "W": 2, "L": 3, "OTL": 0, "SV%": 0.8777, "GAA": 3.12899, "SO": 0},
 {"Player": "Nikke Kokko", "Lag": "SEA", "GP": 4, "W": 2, "L": 0, "OTL": 1, "SV%": 0.88679, "GAA": 3.75456, "SO": 0},
 {"Player": "Calvin Pickard", "Lag": "MIN", "GP": 3, "W": 1, "L": 1, "OTL": 1, "SV%": 0.85526, "GAA": 3.60131, "SO": 0},
 {"Player": "Matt Tomkins", "Lag": "EDM", "GP": 2, "W": 1, "L": 1, "OTL": 0, "SV%": 0.88, "GAA": 3.09146, "SO": 0},
