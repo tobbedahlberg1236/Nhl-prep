@@ -70,6 +70,21 @@ body.v-news #title{display:none}
 .links a{color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--tile);padding:7px 12px;border-radius:8px;font-size:14px}
 .links a:hover{background:var(--tile-h)}
 .nsec{font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+/* Bredare spelarkort: tre spalter på bred skärm, tätare överdel */
+@media (min-width:1000px) and (orientation:landscape){
+  .card{width:min(1500px,98vw)}
+  .chead{padding:12px 22px 10px;gap:16px}
+  .chead .bigno{font-size:54px}
+  .chead .cname{font-size:30px}
+  .chead .pron{margin-top:2px;font-size:16px}
+  .chead .meta{margin-top:2px}
+  .chead .extl{margin-top:4px}
+  .cgrid{display:block;column-count:3;column-gap:26px}
+  .cgrid>*{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%}
+  .sec.wide{column-span:none}
+  .hfrow{flex-wrap:nowrap;overflow-x:auto;padding:8px 0 4px}
+  .hfbox{padding:5px 10px;min-width:0;flex:0 0 auto}
+}
 @media (max-width:900px),(orientation:portrait){.news{grid-template-columns:1fr;overflow-y:auto}.nside{max-height:220px}}
 /* Head-to-head */
 .h2h{padding:14px 20px 40px;max-width:1400px;margin:0 auto}
