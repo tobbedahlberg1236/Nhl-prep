@@ -499,6 +499,12 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
   .card{position:relative}
   .card>.ann-row{position:absolute;top:70px;right:22px;border:0;padding:0;z-index:2}
 }
+/* Faktarutorna som en löpande textrad i stället för boxar */
+.hfrow{display:block!important;line-height:1.6;padding:8px 0 4px!important;overflow:visible!important}
+.hfbox{display:inline;background:none!important;border:0!important;padding:0!important;min-width:0!important;white-space:nowrap}
+.hfbox:not(:last-child)::after{content:"·";margin:0 5px 0 9px;color:var(--faint);font-weight:700}
+.hfl{display:inline!important;margin:0 5px 0 0!important}
+.hfv{display:inline!important;font-size:15px}
 </style>
 </head>
 <body>
@@ -834,7 +840,7 @@ function hfHTML(rp){
     rp.contract?{l:"Kontrakt",v:"t.o.m. "+rp.contract+(rp.cap?" · "+rp.cap:"")}:null,
     rp.draft?{l:"Draft",v:rp.draft}:null,
   ].filter(Boolean);
-  return it.length?`<div class="hfrow">${it.map(x=>`<div class="hfbox${x.l==="Draft"?" draftl":""}"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
+  return it.length?`<div class="hfrow">${it.map(x=>`<div class="hfbox${x.l==="Draft"?" draftl":""}"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join(" ")}</div>`:"";
 }
 function openPlayer(key, side){
   if(!DATA.cards[key]){ const no=key.slice(1); if(rosterOf(side).some(x=>x.no===no)) return openRosterCard(DATA.teams[side].name, no); }
