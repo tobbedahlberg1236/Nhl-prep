@@ -185,6 +185,16 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .st b{color:var(--text);font-weight:600}
 .tile .st2{color:var(--faint);font:500 12px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .tile .st2 b{color:var(--muted);font-weight:600}
+.tile .st3{color:var(--faint);font:500 12px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tile .st3 b{color:var(--muted);font-weight:600}
+.tile .st3 i{font-style:normal;margin:0 3px;opacity:.6}
+.tile .st3{padding-right:16px}
+.tile .fnl{display:flex;align-items:baseline;padding-right:64px;white-space:nowrap;min-width:0}
+.tile .fnl .fn{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tile .fnl .flag,.tile .fnl .age{flex-shrink:0}
+.tile .fnl .age{margin-left:.3em}
+.tile:has(.trc .pos) .fnl{padding-right:100px}
+.tile .st3 .dr{color:#e5534b;opacity:.85}
 .tile .age{font:500 12px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--faint);margin-left:4px}
 /* Nyckelnotiser */
 .flags{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
@@ -240,7 +250,8 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .trc{position:absolute;top:4px;right:6px;display:flex;gap:5px;align-items:center;z-index:1}
 .tile .trc .pos{position:static}
 .tile .ctr{font:600 10px/1 Barlow;color:var(--faint);letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tile .ctr.exp{color:#e8a825}
+.tile .ctr b{font-weight:700;color:var(--muted)}
+.tile .ctr.exp,.tile .ctr.exp b{color:#e8a825}
 /* Målvakter */
 .row.g{margin-top:8px;position:relative}
 .row.g::before{content:"";position:absolute;left:26px;right:0;top:-7px;border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent)}
@@ -635,7 +646,21 @@ const CUR_SEASON=(()=>{const d=new Date(),y=d.getFullYear()%100,s=d.getMonth()>=
 function ctrHTML(rp){
   const c=rp&&rp.contract?String(rp.contract).trim():""; if(!c) return "";
   const exp=c===CUR_SEASON;
-  return `<span class="ctr${exp?" exp":""}" title="Kontrakt t.o.m. ${esc(c)}${exp?" – går ut efter säsongen":""}">kontr. ${esc(c)}</span>`;
+  const si=rp.since?String(rp.since).split(/\s|\(/)[0].replace(/\*$/,""):"";
+  return `<span class="ctr${exp?" exp":""}" title="${si?"I laget sedan "+esc(si)+" · ":""}Kontrakt t.o.m. ${esc(c)}${exp?" – går ut efter säsongen":""}">${si&&si!==c?esc(si)+"–":si?"":"kontr. "}<b>${esc(c)}</b></span>`;
+}
+/* Extra rad på brickan: form (poäng senaste 10, NHL-data) · draft · i laget sedan */
+function shortDraft(d){
+  d=String(d||"").trim(); if(!d) return "";
+  if(/undraft|odraft/i.test(d)) return "odraftad";
+  const m=d.match(/(\d{4})\s+([A-ZÅÄÖ]{2,3})\b.*?\((\d+)\)/); return m?`${m[1].slice(2)} ${m[2]} #${m[3]}`:d.slice(0,14);
+}
+function tileExtraHTML(p,side,rp){
+  const np=(typeof NHL!=="undefined"&&NHL&&NHL.match)?nhlP(side,p.no,p.name):null;
+  const out=[];
+  if(np&&np.pos!=="G"&&np.last10pts!=null) out.push(`<span title="Poäng senaste 10 matcherna"><b>${np.last10pts}p</b>/10m</span>`);
+  const dr=shortDraft(rp&&rp.draft); if(dr) out.push(`<span class="dr" title="${esc(rp.draft)}">${esc(dr)}</span>`);
+  return out.length?`<div class="st3">${out.join('<i>·</i>')}</div>`:"";
 }
 function tileHTML(p, side, short, gi, si, spos){
   const at = gi===undefined?"":` data-g="${gi}" data-i="${si}"`;
@@ -651,10 +676,10 @@ function tileHTML(p, side, short, gi, si, spos){
     ${flagDot(flagsOfFields((DATA.cards[p.key]||{}).fields))}
     <div class="no" data-nr="${side}|${esc(p.no)}">${noHTML(sideTeam(side),p.no)}</div>
     <div class="info">
-      <div class="fnl"><span class="flag">${flag(p.flag)}</span>${esc(fn)}${pAge}</div>
+      <div class="fnl"><span class="flag">${flag(p.flag)}</span><span class="fn">${esc(fn)}</span>${pAge}</div>
       <div class="nm"><span class="ln">${esc(ln)}</span></div>
       <div class="st">${fmtStat(p.stat)}</div>
-      ${pLast}
+      ${pLast}${tileExtraHTML(p,side,rp)}
     </div>
     <button type="button" class="ann-btn" data-akey="${esc(p.key)}" title="Markera spelare" aria-label="Markera spelare"></button>
     </div>`;
