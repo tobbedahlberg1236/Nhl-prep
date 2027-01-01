@@ -647,7 +647,7 @@ function ctrHTML(rp){
   const c=rp&&rp.contract?String(rp.contract).trim():""; if(!c) return "";
   const exp=c===CUR_SEASON;
   const si=rp.since?String(rp.since).split(/\s|\(/)[0].replace(/\*$/,""):"";
-  return `<span class="ctr${exp?" exp":""}" title="${si?"I laget sedan "+esc(si)+" · ":""}Kontrakt t.o.m. ${esc(c)}${exp?" – går ut efter säsongen":""}">${si&&si!==c?esc(si)+"–":si?"":"kontr. "}<b>${esc(c)}</b></span>`;
+  return `<span class="ctr${exp?" exp":""}" title="${si?"I laget sedan "+esc(si)+" · ":""}Kontrakt t.o.m. ${esc(c)}${exp?" – går ut efter säsongen":""}">${si?esc(si)+"–":"kontr. "}<b>${esc(c)}</b></span>`;
 }
 /* Extra rad på brickan: form (poäng senaste 10, NHL-data) · draft · i laget sedan */
 function shortDraft(d){
