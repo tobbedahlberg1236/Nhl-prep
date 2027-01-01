@@ -252,6 +252,12 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .lpts td.nm span{margin-left:8px;color:var(--faint);font-weight:500;font-size:13px}
 .lpts td:nth-child(3){width:60px;text-align:right;color:var(--muted)}
 .lpts td.p{width:44px;text-align:right;font-weight:700}
+.lpts td.nm small{display:block;color:var(--faint);font-weight:500;font-size:13px}
+.lpts td.pw{width:96px;text-align:right;color:var(--muted);white-space:nowrap}
+.lpts td.p:has(+*),.lpts td.p{white-space:nowrap}
+.lsog{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;font:600 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lsog span{font:700 13px Barlow;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:auto}
+.lsog i{font-style:normal;color:var(--faint)}
 .extl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .extl a{font:600 13px Barlow;color:var(--text);text-decoration:none;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--tile)}
 .extl a:hover,.extl a:active{border-color:var(--c);background:var(--tile-h)}
@@ -1560,8 +1566,15 @@ async function livePoll(){
       if(!LIVE.seen.has(p.eventId)){ LIVE.seen.add(p.eventId); if(LIVE.loaded) fresh.push(g); }
       return g;
     });
+    const shots={}; for(const p of d.plays||[]) if((p.typeDescKey==="shot-on-goal"||p.typeDescKey==="goal")&&(p.periodDescriptor||{}).periodType!=="SO"){ const o=(p.details||{}).eventOwnerTeamId; shots[o]=(shots[o]||0)+1; }
+    LIVE.sog={home:d.homeTeam.sog??shots[d.homeTeam.id]??0, away:d.awayTeam.sog??shots[d.awayTeam.id]??0};
+    LIVE.pens=(d.plays||[]).filter(p=>p.typeDescKey==="penalty").map(p=>{ const x=p.details||{}, pl=LIVE.ppl[x.committedByPlayerId]||LIVE.ppl[x.servedByPlayerId]||{};
+      return {id:p.eventId, period:(p.periodDescriptor||{}).number, ptype:(p.periodDescriptor||{}).periodType, time:p.timeInPeriod,
+        no:pl.no||"", name:pl.name||"", team:LIVE.teams[x.eventOwnerTeamId]||"", side:liveSideOfTeam(x.eventOwnerTeamId),
+        min:x.duration||"", what:x.descKey||"", bench:!x.committedByPlayerId}; });
     LIVE.loaded=true;
     livePill();
+    liveListRefresh();
     if(fresh.length) openLiveGoal(fresh[fresh.length-1], true);
     const st=d.gameState;
     if(st==="LIVE"||st==="CRIT") next=10000;
@@ -1604,13 +1617,38 @@ function livePointsHTML(){
     const c=r.side?teamColor(DATA.teams[r.side]):"#8b98a8", ab=LIVE.teams[(LIVE.ppl[r.pid]||{}).teamId]||"";
     return `<tr style="--c:${c}"><td class="n">${esc(r.no)}</td><td class="nm">${esc(r.name)}<span>${esc(ab)}</span></td><td>${r.g}+${r.a}</td><td class="p">${r.g+r.a}</td></tr>`;}).join("")}</table></div>`;
 }
-function openLiveList(){
+const PEN_SV={"hooking":"hakning","tripping":"fällning","slashing":"slag","holding":"fasthållning","holding-the-stick":"hålla klubba",
+ "interference":"obstruktion","roughing":"ruffighet","high-sticking":"hög klubba","high-sticking-double-minor":"hög klubba (dubbel)",
+ "cross-checking":"crosschecking","boarding":"boarding","charging":"charging","elbowing":"armbåge","fighting":"slagsmål",
+ "delay-of-game":"förseningsstraff","delay-of-game-puck-over-glass":"puck över sargen","too-many-men-on-the-ice":"för många spelare",
+ "unsportsmanlike-conduct":"osportsligt uppträdande","misconduct":"matchstraff 10 min","game-misconduct":"matchstraff",
+ "goalie-interference":"målvaktsobstruktion","embellishment":"filmning","kneeing":"knä","head-butting":"skalle","closing-hand-on-puck":"stänga handen om pucken"};
+function liveListInner(){
   const rows=LIVE.goals.slice().reverse().map((g,i)=>`<button class="gb" style="--c:${g.side?teamColor(DATA.teams[g.side]):"#8b98a8"};width:100%;margin-bottom:6px" data-lgoal="${g.id}"><span class="n">${esc(g.no)}</span><span class="t"><b>${esc(g.name)}</b><small>${esc(liveWhen(g))} · ${g.as}–${g.hs}${g.tonight>1?` · ${ordSv(g.tonight)} målet i kväll`:""}</small><small class="gass">${g.assists.length?"Assist: "+esc(g.assists.join(", ")):"Utan assist"}</small></span></button>`).join("");
-  const s=LIVE.score||{};
-  show("#8b98a8", `<div class="chead"><span class="grab"></span><div><div class="team">Live</div><div class="cname">${esc(s.away||"")} ${s.as??""}–${s.hs??""} ${esc(s.home||"")}</div>
-    <div class="meta">${LIVE.goals.length} mål · uppdateras var 10:e sekund under matchen</div></div><button class="close" aria-label="Stäng">×</button></div>
-    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}${livePointsHTML()}${matchInfoHTML()}</div>`);
+  const s=LIVE.score||{}, sg=LIVE.sog;
+  const shots=sg?`<div class="lsog"><span>Skott på mål</span><b>${esc(s.away||"")} ${sg.away}</b><i>–</i><b>${sg.home} ${esc(s.home||"")}</b></div>`:"";
+  return `${shots}${rows||'<p class="empty-note">Inga mål ännu.</p>'}${livePointsHTML()}${livePensHTML()}`;
+}
+function livePensHTML(){
+  const L=(LIVE.pens||[]).slice().reverse(); if(!L.length) return "";
+  return `<div class="lpts"><h3>Utvisningar</h3><table>${L.map(p=>{
+    const c=p.side?teamColor(DATA.teams[p.side]):"#8b98a8", w=PEN_SV[p.what]||String(p.what).replace(/-/g," ");
+    return `<tr style="--c:${c}"><td class="n">${esc(p.no)}</td><td class="nm">${p.bench?"Lagstraff":esc(p.name)}<span>${esc(p.team)}</span><small>${esc(w)}</small></td><td class="pw">${esc(p.ptype==="OT"?"ÖT":"P"+p.period)} ${esc(p.time)}</td><td class="p">${p.min?esc(p.min)+" min":""}</td></tr>`;}).join("")}</table></div>`;
+}
+function liveHeadHTML(){ const s=LIVE.score||{}; return `<div class="team">Live</div><div class="cname">${esc(s.away||"")} ${s.as??""}–${s.hs??""} ${esc(s.home||"")}</div>
+    <div class="meta">${LIVE.goals.length} mål · uppdateras automatiskt var 10:e sekund under matchen</div>`; }
+function openLiveList(){
+  show("#8b98a8", `<div class="chead"><span class="grab"></span><div data-livehead>${liveHeadHTML()}</div><button class="close" aria-label="Stäng">×</button></div>
+    <div class="cbody"><div data-livebody>${liveListInner()}</div>${matchInfoHTML()}</div>`);
   miLoad();
+}
+/* Håller en öppen live-vy uppdaterad utan att hoppa i scroll */
+function liveListRefresh(){
+  if(!bd.classList.contains("open")) return;
+  const b=cardEl.querySelector("[data-livebody]"), h=cardEl.querySelector("[data-livehead]"); if(!b) return;
+  const sc=cardEl.querySelector(".cbody"), top=sc?sc.scrollTop:0;
+  b.innerHTML=liveListInner(); if(h) h.innerHTML=liveHeadHTML();
+  if(sc) sc.scrollTop=top;
 }
 cardEl.addEventListener("click",e=>{
   if(e.target.closest("[data-glist]")) return openLiveList();
