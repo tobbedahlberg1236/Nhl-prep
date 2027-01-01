@@ -755,6 +755,20 @@ function playerFromLineup(key){
   for(const side of ["H","B"]) for(const g of effGroups(side)) for(const s of g.slots) if(s.p&&s.p.key===key) return s.p;
   for(const t of Object.values(DATA.teams)) for(const g of t.groups) for(const p of g.players) if(p.key===key) return p;
 }
+/* Faktarutorna högst upp på spelarkortet (ålder, längd/vikt, skjuter, född, sedan, kontrakt, draft) */
+function hfHTML(rp){
+  if(!rp) return "";
+  const it=[
+    rp.age?{l:"Ålder",v:rp.age+" år"}:null,
+    (rp.h&&rp.w)?{l:"Längd/vikt",v:rp.h+" cm · "+rp.w+" kg"}:null,
+    rp.shoots?{l:"Skjuter",v:rp.shoots}:null,
+    rp.pob?{l:"Född",v:rp.pob+(rp.dob?" ("+rp.dob+")":"")}:null,
+    rp.since?{l:"I laget sedan",v:rp.since}:null,
+    rp.contract?{l:"Kontrakt",v:"t.o.m. "+rp.contract+(rp.cap?" · "+rp.cap:"")}:null,
+    rp.draft?{l:"Draft",v:rp.draft}:null,
+  ].filter(Boolean);
+  return it.length?`<div class="hfrow">${it.map(x=>`<div class="hfbox${x.l==="Draft"?" draftl":""}"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
+}
 function openPlayer(key, side){
   if(!DATA.cards[key]){ const no=key.slice(1); if(rosterOf(side).some(x=>x.no===no)) return openRosterCard(DATA.teams[side].name, no); }
   const t=DATA.teams[side], c=teamColor(t), card=DATA.cards[key]||{}, p=playerFromLineup(key)||{};
@@ -763,16 +777,7 @@ function openPlayer(key, side){
   const sec=(k,wide)=>F[k]?`<div class="sec${wide?" wide":""}"${catAttr(k)}><h3>${esc(k)}</h3>${ul(F[k],/klubbar/i.test(k))}</div>`:"";
   // Hårdfakta-block: hämta fysisk data och kontrakt från truppen
   const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
-  const hfItems=[
-    rp?.age?{l:"Ålder",v:rp.age+" år"}:null,
-    (rp?.h&&rp?.w)?{l:"Längd/vikt",v:rp.h+" cm · "+rp.w+" kg"}:null,
-    rp?.shoots?{l:"Skjuter",v:rp.shoots}:null,
-    rp?.pob?{l:"Född",v:rp.pob+(rp.dob?" ("+rp.dob+")":"")}:null,
-    rp?.since?{l:"I laget sedan",v:rp.since}:null,
-    rp?.contract?{l:"Kontrakt",v:"t.o.m. "+rp.contract+(rp.cap?" · "+rp.cap:"")}:null,
-    rp?.draft?{l:"Draft",v:rp.draft}:null,
-  ].filter(Boolean);
-  const hfBlock=hfItems.length?`<div class="hfrow">${hfItems.map(x=>`<div class="hfbox${x.l==="Draft"?" draftl":""}"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join("")}</div>`:"";
+  const hfBlock=hfHTML(rp);
   let body=goalFactsHTML(side,p.no||card.no,name)+flagsHTML(flagsOfFields(F));
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
   body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
@@ -1118,7 +1123,7 @@ function openRosterCard(team,no){
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}
-    <div class="cbody">${side?goalFactsHTML(side,p.no,p.name):""}${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
+    <div class="cbody">${side?goalFactsHTML(side,p.no,p.name):""}${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}${hfHTML(p)}<div class="cgrid">
       ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
     </div>${pnewsHTML(team,p.no)}${researchHTML(p.name,teamAbbr(team),p.flag,(()=>{const n=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null;return n&&n.id;})())}</div>`);
