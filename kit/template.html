@@ -490,6 +490,14 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
   .sec.wide{column-span:none}
   .hfrow{flex-wrap:nowrap;overflow-x:auto;padding:8px 0 4px}
   .hfbox{padding:5px 10px;min-width:0;flex:0 0 auto}
+  .duo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start;margin:6px 0 12px}
+  .duo>*{margin-top:0!important;margin-bottom:0!important}
+  .duo .flags{display:flex;flex-direction:column;gap:10px}
+  .duor{display:flex;flex-direction:column;gap:12px}
+  .duor>*{margin:0!important}
+  .duor .hfrow{flex-wrap:wrap;overflow:visible}
+  .card{position:relative}
+  .card>.ann-row{position:absolute;top:70px;right:22px;border:0;padding:0;z-index:2}
 }
 </style>
 </head>
@@ -670,6 +678,8 @@ function flagHTML(f){
   if(k>0&&k<=80){ head=s.slice(0,k); det=s.slice(k).replace(/^[:\s–—]+/,""); }
   return `<div class="fl ${f.c}"><span class="fic">${f.m}</span><div class="fbd"><div class="fh">${esc(head)}</div>${det?`<div class="fdt">${flagBold(det)}</div>`:""}</div>${date?`<span class="fdate">${esc(date)}</span>`:""}</div>`;
 }
+/* Målfakta och varningsrutor bredvid varandra på bred skärm */
+function duoHTML(a,b){ return a&&b?`<div class="duo">${a}<div class="duor">${b}</div></div>`:(a||"")+(b||""); }
 function flagsHTML(list){ return list.length?`<div class="flags">${list.map(flagHTML).join("")}</div>`:""; }
 function flagDot(list){ if(!list.length) return ""; const c=list[0].c; return `<span class="fdot ${c}" title="${list.length} nyckelnotis(er)">${list.length>1?list.length:""}</span>`; }
 
@@ -835,9 +845,9 @@ function openPlayer(key, side){
   // Hårdfakta-block: hämta fysisk data och kontrakt från truppen
   const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
   const hfBlock=hfHTML(rp);
-  let body=goalFactsHTML(side,p.no||card.no,name)+flagsHTML(flagsOfFields(F));
+  let body=duoHTML(goalFactsHTML(side,p.no||card.no,name),flagsHTML(flagsOfFields(F))+hfBlock);
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
-  body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
+  body+=`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
   if(!card.fields) body=goalFactsHTML(side,p.no||card.no,name)+`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
   { const pno=p.no||card.no||"", np=NHL&&NHL.match?nhlP(side,pno,name):null;
     body+=pnewsHTML(t.name,pno)+researchHTML(name||(rp&&rp.name),matchAbbr(side),p.flag||(rp&&rp.flag),np&&np.id); }
@@ -1180,7 +1190,7 @@ function openRosterCard(team,no){
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}
-    <div class="cbody">${side?goalFactsHTML(side,p.no,p.name):""}${flagsHTML(flagsOf(p.news,p.temp,p.season))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}${hfHTML(p)}<div class="cgrid">
+    <div class="cbody">${duoHTML(side?goalFactsHTML(side,p.no,p.name):"",flagsHTML(flagsOf(p.news,p.temp,p.season))+hfHTML(p))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}<div class="cgrid">
       ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
       ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
     </div>${pnewsHTML(team,p.no)}${researchHTML(p.name,teamAbbr(team),p.flag,(()=>{const n=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null;return n&&n.id;})())}</div>`);
