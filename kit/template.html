@@ -241,6 +241,17 @@ label.ck.done .t{color:var(--muted);text-decoration:line-through}
 .tile .pos{position:absolute;top:4px;right:7px;font:600 10px Barlow;color:var(--faint);letter-spacing:.06em}
 .tile.start .pos{color:var(--gold)}
 .tile.empty{cursor:default;opacity:.4}
+.gb small.gass{display:block;color:var(--faint);margin-top:2px}
+.lpts{margin:18px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.lpts h3{margin:0 0 8px;font:700 13px Barlow;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.lpts table{width:100%;border-collapse:collapse;font:500 16px Barlow;font-variant-numeric:tabular-nums}
+.lpts td{padding:6px 4px;border-top:1px solid var(--line)}
+.lpts tr:first-child td{border-top:0}
+.lpts td.n{width:40px;color:var(--c);font:700 20px "Barlow Condensed",sans-serif}
+.lpts td.nm{font-weight:600}
+.lpts td.nm span{margin-left:8px;color:var(--faint);font-weight:500;font-size:13px}
+.lpts td:nth-child(3){width:60px;text-align:right;color:var(--muted)}
+.lpts td.p{width:44px;text-align:right;font-weight:700}
 .extl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .extl a{font:600 13px Barlow;color:var(--text);text-decoration:none;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--tile)}
 .extl a:hover,.extl a:active{border-color:var(--c);background:var(--tile-h)}
@@ -1543,6 +1554,7 @@ async function livePoll(){
         period:(p.periodDescriptor||{}).number, ptype:(p.periodDescriptor||{}).periodType, time:p.timeInPeriod,
         seasonTotal:x.scoringPlayerTotal, tonight:tonight[x.scoringPlayerId],
         assists:[x.assist1PlayerId,x.assist2PlayerId].filter(Boolean).map(i=>LIVE.ppl[i]).filter(Boolean).map(a=>`#${a.no} ${splitName(a.name)[1]}`),
+        assistIds:[x.assist1PlayerId,x.assist2PlayerId].filter(Boolean),
         goalieNo:gl?gl.no:null, goalieName:gl?gl.name:"", empty:!x.goalieInNetId,
         strength:strengthTxt(p.situationCode,home), shot:x.shotType||"", hs:x.homeScore, as:x.awayScore};
       if(!LIVE.seen.has(p.eventId)){ LIVE.seen.add(p.eventId); if(LIVE.loaded) fresh.push(g); }
@@ -1581,12 +1593,23 @@ function openLiveGoal(g, auto){
   if(auto&&liveEl){ liveEl.classList.remove("flash"); void liveEl.offsetWidth; liveEl.classList.add("flash"); }
 }
 function liveWhen(g){ return `${g.ptype==="OT"?"ÖT":"P"+g.period} ${g.time}${g.strength?" "+g.strength:""}`; }
+/* Poängliga för kvällen: mål + assist per spelare, flest poäng överst (vid lika: flest mål) */
+function livePointsHTML(){
+  const P={};
+  const add=(pid,k)=>{ if(!pid) return; const pp=LIVE.ppl[pid]||{}; const r=P[pid]||(P[pid]={pid,no:pp.no||"",name:pp.name||"",side:liveSideOfTeam(pp.teamId),g:0,a:0}); r[k]++; };
+  for(const g of LIVE.goals){ add(g.pid,"g"); (g.assistIds||[]).forEach(i=>add(i,"a")); }
+  const L=Object.values(P).sort((x,y)=>(y.g+y.a)-(x.g+x.a)||y.g-x.g||x.name.localeCompare(y.name));
+  if(!L.length) return "";
+  return `<div class="lpts"><h3>Poäng i kväll</h3><table>${L.map(r=>{
+    const c=r.side?teamColor(DATA.teams[r.side]):"#8b98a8", ab=LIVE.teams[(LIVE.ppl[r.pid]||{}).teamId]||"";
+    return `<tr style="--c:${c}"><td class="n">${esc(r.no)}</td><td class="nm">${esc(r.name)}<span>${esc(ab)}</span></td><td>${r.g}+${r.a}</td><td class="p">${r.g+r.a}</td></tr>`;}).join("")}</table></div>`;
+}
 function openLiveList(){
-  const rows=LIVE.goals.slice().reverse().map((g,i)=>`<button class="gb" style="--c:${g.side?teamColor(DATA.teams[g.side]):"#8b98a8"};width:100%;margin-bottom:6px" data-lgoal="${g.id}"><span class="n">${esc(g.no)}</span><span class="t"><b>${esc(g.name)}</b><small>${esc(liveWhen(g))} · ${g.as}–${g.hs}${g.tonight>1?` · ${ordSv(g.tonight)} målet i kväll`:""}</small></span></button>`).join("");
+  const rows=LIVE.goals.slice().reverse().map((g,i)=>`<button class="gb" style="--c:${g.side?teamColor(DATA.teams[g.side]):"#8b98a8"};width:100%;margin-bottom:6px" data-lgoal="${g.id}"><span class="n">${esc(g.no)}</span><span class="t"><b>${esc(g.name)}</b><small>${esc(liveWhen(g))} · ${g.as}–${g.hs}${g.tonight>1?` · ${ordSv(g.tonight)} målet i kväll`:""}</small><small class="gass">${g.assists.length?"Assist: "+esc(g.assists.join(", ")):"Utan assist"}</small></span></button>`).join("");
   const s=LIVE.score||{};
   show("#8b98a8", `<div class="chead"><span class="grab"></span><div><div class="team">Live</div><div class="cname">${esc(s.away||"")} ${s.as??""}–${s.hs??""} ${esc(s.home||"")}</div>
     <div class="meta">${LIVE.goals.length} mål · uppdateras var 10:e sekund under matchen</div></div><button class="close" aria-label="Stäng">×</button></div>
-    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}${matchInfoHTML()}</div>`);
+    <div class="cbody">${rows||'<p class="empty-note">Inga mål ännu.</p>'}${livePointsHTML()}${matchInfoHTML()}</div>`);
   miLoad();
 }
 cardEl.addEventListener("click",e=>{
