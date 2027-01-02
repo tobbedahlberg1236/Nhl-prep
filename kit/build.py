@@ -491,6 +491,7 @@ def apply_stats():
             if not newer(x["GP"], p["gp"]):
                 continue
             p["gp"] = str(x["GP"])
+            p["st"] = {k: v for k, v in x.items() if k not in ("Player", "Lag", "Pos")}
             if p["grp"] == "G":
                 if x["SV%"] is None or x["GAA"] is None:
                     continue

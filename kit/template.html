@@ -506,6 +506,43 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
 .tgrid .kv dt{white-space:nowrap}
 @media (min-width:1000px) and (orientation:landscape){ .tgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (min-width:700px) and (max-width:999px){ .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* Sändningsläge */
+.card:not(.air) .aironly,.card.air .fullonly{display:none}
+.sbig{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:flex-end}
+.sb{display:flex;flex-direction:column}
+.sb b{font:700 27px/1.12 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb.hi b{color:#3fb37f}
+.sb span{font:500 12px/1.3 Barlow;color:var(--muted)}
+.sl{margin-top:9px;padding-top:7px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.sl div{display:flex;justify-content:space-between;gap:12px}
+.sl dt{color:var(--muted)}.sl dd{font-weight:600;font-variant-numeric:tabular-nums}.sl dd.na{color:var(--faint);font-weight:400;font-style:italic}
+.airv{display:none}
+.card.air{width:min(1120px,96vw)}
+.card.air .airv{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.card.air .fullv{display:none}
+.airg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px;align-items:start}
+.airg.one{grid-template-columns:1fr}
+.airl{display:flex;flex-direction:column;gap:12px}
+.airl .empty-note{text-align:left}
+.airm{display:flex;gap:14px;align-items:baseline;padding:11px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--tile));font-size:18px;line-height:1.35}
+.airm>span{flex:none;font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.airm i{font-style:normal;margin:0 9px;color:var(--faint)}
+.statbox{border-top:0!important;padding:2px 0 2px 16px!important}
+.statbox .sbig{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 18px}
+.statbox .sb b{font-size:40px}.statbox .sb span{font-size:14px}
+.statbox .sl{font-size:17px}
+.airv .statbox .sbig{grid-template-columns:1fr 1fr;gap:12px 20px}
+.airv .sb.wide{grid-column:1/-1}
+.airv .statbox .sb b{font-size:46px}.airv .statbox .sb.wide b{font-size:62px;line-height:1.14}.airv .statbox .sb span{font-size:15px}
+@media (max-width:900px),(orientation:portrait){.airg{grid-template-columns:1fr}.statbox .sb b{font-size:34px}}
+.airp{--fc:var(--faint);display:flex;align-items:flex-start;gap:14px;padding:15px 18px;border-radius:12px;background:color-mix(in srgb,var(--fc) 13%,var(--tile));border-left:8px solid var(--fc)}
+.airp.r{--fc:#e5534b}.airp.g{--fc:#3fb37f}.airp.y{--fc:#e8a825}
+.airt{flex:1;min-width:0;font:600 27px/1.28 Barlow,system-ui,sans-serif;color:var(--text)}
+.airp .fdate{flex:none;font:600 14px/1 Barlow;color:var(--muted);margin-top:11px}
+.airb{flex:none;margin:0 22px 18px;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--tile);color:var(--text);font:600 17px Barlow;cursor:pointer}
+.airb:active{background:var(--tile-h)}
+.airb .a1,.card.air .airb .a2{display:none}.card.air .airb .a1{display:inline}
+.card:not(.air) .airb{height:42px;margin:8px 22px 12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -650,7 +687,7 @@ function fmtStat(s){
 }
 function splitName(n){ const i=n.indexOf(" "); return i<0?["",n]:[n.slice(0,i),n.slice(i+1)]; }
 function bullets(txt){
-  return String(txt||"").split(/\n|\s\|\s/).map(x=>x.replace(/^\s*[*•]\s*/,"").trim()).filter(Boolean);
+  return String(txt||"").split(/\n|\s\|\s/).map(x=>x.replace(/^\s*\|\s*/,"").replace(/^\s*[*•]\s*/,"").trim()).filter(Boolean);
 }
 /* Laghistorik: lagnamnen färgas, (liga/år) står kvar i vanlig färg */
 function clubsHTML(s){
@@ -685,8 +722,34 @@ function flagHTML(f){
   if(k>0&&k<=80){ head=s.slice(0,k); det=s.slice(k).replace(/^[:\s–—]+/,""); }
   return `<div class="fl ${f.c}"><span class="fic">${f.m}</span><div class="fbd"><div class="fh">${esc(head)}</div>${det?`<div class="fdt">${flagBold(det)}</div>`:""}</div>${date?`<span class="fdate">${esc(date)}</span>`:""}</div>`;
 }
+/* ---- Sändningsläge: högst tre punkter + en rad siffror; resten bakom "Visa allt" ---- */
+const AIRMAX=3, AIRROLE=/kedjan|\bparet\b|^(?:PP|BP|PK)\d?\b|^[1-4]C\b|^(?:assisterande )?kapten\b/i;
+function airPoints(marked,news,season){
+  const pts=flagsOf(...marked).slice(0,AIRMAX), rest=flagParts(news).rest.filter(x=>!/^[\s\-–—_*=·.•]+$/.test(x));
+  const fill=rest.filter(x=>!AIRROLE.test(x)).concat(flagParts(season).rest,rest.filter(x=>AIRROLE.test(x)));
+  for(const t of fill){ if(pts.length>=(AIRMAX)) break; if(season&&!rest.includes(t)&&pts.length) continue; pts.push({c:"n",m:"",t}); }
+  return pts;
+}
+function airHTML(side,no,name,stat,marked,news,season,rp){
+  const np=side&&NHL&&NHL.match?nhlP(side,no,name):null, box=statAir(rp,np), pts=airPoints(marked,news,season);
+  const left=pts.length?pts.map(f=>{ let s=f.t,d=""; const m=s.match(/\s*\(([^()]{3,14})\)\s*$/); if(m&&/[a-zåäö]/i.test(m[1])&&/\d/.test(m[1])){ d=m[1]; s=s.slice(0,m.index); }
+      return `<div class="airp ${f.c}"><span class="airt">${esc(s)}</span>${d?`<span class="fdate">${esc(d)}</span>`:""}</div>`; }).join(""):'<p class="empty-note">Inga punkter för i kväll.</p>';
+  // Målfakta i kortform: en rad under punkterna och statistiken
+  const g=[];
+  if(np&&np.exClub) g.push(`${np.pos==="G"?"Möter":"Mål mot"} sin gamla klubb <b>${esc(np.exClub.team)}</b> ${esc(np.exClub.seasons)}`);
+  if(np&&np.pos!=="G"){
+    const st=streakOf(np.last10), n=np.since||0, L=np.last, sum=(np.last10||[]).reduce((a,b)=>a+b,0);
+    if(np.careerGoals===0) g.push("<b>Söker första NHL-målet</b>");
+    else if(st>1) g.push(`Mål i <b>${st} raka matcher</b>`); else if(n>2) g.push(`Inget mål på <b>${n} matcher</b>`);
+    if(sum>1) g.push(`<b>${sum} mål</b> på de ${np.last10.length} senaste`);
+    if(L) g.push(`Senaste målet ${esc(L.dateSv)}${(Date.now()-new Date(L.date))>300*864e5?" "+L.date.slice(0,4):""} ${L.ha==="H"?"mot":"@"} ${esc(L.opp)}`);
+  }
+  return `<div class="airv"><div class="airg${box?"":" one"}"><div class="airl">${left}</div>${box||(stat?`<div class="meta">${fmtStat(stat)}</div>`:"")}</div>${g.length?`<div class="airm"><span>Målfakta</span><div>${g.join("<i>·</i>")}</div></div>`:""}</div>`;
+}
+const airBtn='<button type="button" class="airb" data-air><span class="a1">Visa allt</span><span class="a2">Visa bara det viktigaste</span></button>';
 /* Målfakta och varningsrutor bredvid varandra på bred skärm */
 function duoHTML(a,b){ return a&&b?`<div class="duo">${a}<div class="duor">${b}</div></div>`:(a||"")+(b||""); }
+function topHTML(goal,flags,box){ return box&&(goal||flags)?`<div class="duo"><div class="duor">${flags}${goal}</div>${box}</div>`:box+duoHTML(goal,flags); }
 function flagsHTML(list){ return list.length?`<div class="flags">${list.map(flagHTML).join("")}</div>`:""; }
 function flagDot(list){ if(!list.length) return ""; const c=list[0].c; return `<span class="fdot ${c}" title="${list.length} nyckelnotis(er)">${list.length>1?list.length:""}</span>`; }
 
@@ -845,16 +908,72 @@ function hfHTML(rp){
   ].filter(Boolean);
   return it.length?`<div class="hfrow">${it.map(x=>`<div class="hfbox${x.l==="Draft"?" draftl":""}"><span class="hfl">${esc(x.l)}</span><span class="hfv">${esc(x.v)}</span></div>`).join(" ")}</div>`:"";
 }
-function openPlayer(key, side){
-  if(!DATA.cards[key]){ const no=key.slice(1); if(rosterOf(side).some(x=>x.no===no)) return openRosterCard(DATA.teams[side].name, no); }
+/* Samma uppgift ska bara stå en gång på kortet. Texten i arket rörs inte; det som redan finns i faktarutorna/Statistik visas inte igen.
+   Bara rader som helt upprepas tas bort – står det något mer på raden blir det kvar. */
+const DRAFTONLY=/^(?:\d{4}:\s*)?Draftad(?:,?\s+(?:#\d+|(?:av\s+)?[A-Z]{3}|\d{4}|\d+:[ae]\s+rundan|\(\d+\)))+$/;
+function dedupe(F,rp,toi){
+  F={...F}; rp=rp||{}; const S=rp.st||{};
+  const edit=(k,fn)=>{ if(F[k]) F[k]=bullets(F[k]).map(fn).filter(Boolean).join("\n"); };
+  edit("Bakgrund",x=>(/^Född:/.test(x)&&rp.pob)||(/^Längd\/vikt:/.test(x)&&rp.h&&rp.w)||(/^Draft:/.test(x)&&(rp.draft||/^Draft:\s*0?$/.test(x)))||(/^Kontrakt t\.o\.m\.:/.test(x)&&rp.contract)?"":x);
+  if(rp.draft) edit("Karriär",x=>DRAFTONLY.test(x)?"":x);
+  const city=String(rp.pob||"").split(",")[0].trim().toLowerCase();
+  edit("Familj",x=>{ const m=x.match(/^Från ([^,(]+?)(?:,\s*[A-Z]{2,3})?$/); return m&&city&&m[1].trim().toLowerCase()===city?"":x; });
+  if(S.GP&&S.PTS!=null) edit("Denna säsong",x=>{
+    let m;
+    if((m=x.match(/^(\d+) PP-poäng(?: \(\d+\+\d+\))?$/))&&+m[1]===S.PPP) return "";
+    if((m=x.match(/^(\d+) skott(?:, [\d,.]+ ?%)?$/))&&+m[1]===S.SOG) return "";
+    if(toi&&/^Istid ~?\d+:\d\d(?: \([^)]*\))?$/.test(x)) return "";
+    m=x.match(/^(\d+):\s*(\d+)\+(\d+)(?:\s*\(\d+\))?(?=[\s,]|$)/); if(!m||+m[1]!==S.GP||+m[2]!==S.G||+m[3]!==S.A) return x;
+    let s=x.slice(m[0].length).replace(/^,\s*[+\-−±]?\d+(?=,|\s|$)(?!\s*PIM)/,"");
+    s=s.replace(/,?\s*\d+ PIM\b/,"").replace(/,?\s*\d+ PPG\b/,"").replace(/\s*\(t\.o\.m\.[^)]*\)/,"").replace(/^[\s,–—-]+/,"").trim();
+    return s?s[0].toUpperCase()+s.slice(1):""; });
+  if(S.GP&&S["SV%"]!=null) edit("Denna säsong",x=>{ const m=x.match(/^(\d+):\s*(\d+-\d+-\d+), [\d,.]+, [\d,.]+ ?%(?:, \d+ SO)?$/); return m&&+m[1]===S.GP&&m[2]===`${S.W}-${S.L}-${S.OTL}`?"":x; });
+  return F;
+}
+/* Ålder, skjuter och "sedan" står i rutorna när hela kortet visas; i sändningsläget står de i huvudet */
+function metaHTML(meta,rp){ const m=rp&&rp.age&&String(meta).match(/^(\([^)]*\)|[A-Z/]+)(\s.*)$/s); return m?esc(m[1].replace(/[()]/g,""))+`<span class="aironly">${esc(m[2])}</span>`:esc(meta); }
+/* All statistik på ett ställe: NHL:s siffror (rp.st) + form och istid ur matchloggen (np) + fjolåret från arket */
+const svn=(v,d)=>Number(v).toFixed(d).replace(".",",");
+function statBig(rp,np){
+  const S=rp&&rp.st; if(!S||!S.GP) return "";
+  const c=(v,l,k)=>`<div class="sb${k?" "+k:""}"><b>${v}</b><span>${l}</span></div>`;
+  if(S["SV%"]!==undefined) return `<div class="sbig">${[c(`${S.W}-${S.L}-${S.OTL}`,"V–F–ÖT","hi"),S["SV%"]!=null?c(svn(S["SV%"]*100,1)+"%","Räddning"):"",S.GAA!=null?c(svn(S.GAA,2),"Insläppta/match"):"",c(S.GP,"Matcher"),c(S.SO,"Nollor")].join("")}</div>`;
+  const pm=S["+/-"];
+  return `<div class="sbig">${[c(S.PTS,"Poäng","hi"),c(`${S.G}+${S.A}`,"Mål+assist"),c(S.GP,"Matcher"),c(pm>0?"+"+pm:pm<0?"−"+(-pm):"0","Plus/minus"),np&&np.last10pts!=null?c(np.last10pts+" p","Senaste 10"):""].join("")}</div>`;
+}
+/* Sändningsläget: bara fem siffror, resten under "Visa allt" */
+function statAir(rp,np){
+  const S=rp&&rp.st; if(!S||!S.GP) return "";
+  const c=(v,l,k)=>`<div class="sb${k?" "+k:""}"><b>${v}</b><span>${l}</span></div>`;
+  const pm=S["+/-"], r=S["SV%"]!==undefined
+    ? [c(`${S.W}-${S.L}-${S.OTL}`,"V–F–ÖT","hi wide"),S["SV%"]!=null?c(svn(S["SV%"]*100,1)+"%","Räddning"):"",S.GAA!=null?c(svn(S.GAA,2),"Insläppta/match"):"",c(S.GP,"Matcher"),c(S.SO,"Nollor")]
+    : [c(`${S.PTS} p`,`${S.G}+${S.A} på ${S.GP} matcher`,"hi wide"),c(pm>0?"+"+pm:pm<0?"−"+(-pm):"0","Plus/minus"),np&&np.last10pts!=null?c(np.last10pts+" p","Senaste 10"):"",
+       c(S.PPP!=null?S.PPP+" p":S.PPG+" mål","Powerplay"),c(S.SOG?svn(100*S.G/S.SOG,1)+" %":"–","Skottprocent")];
+  return `<div class="sec statbox"${catAttr("Statistik")}><h3>Statistik</h3><div class="sbig">${r.join("")}</div></div>`;
+}
+function statHTML(rp,np){
+  const big=statBig(rp,np); if(!big) return "";
+  const S=rp.st, r=[];
+  if(S.PTS!=null&&S["SV%"]===undefined){
+    r.push(["Powerplay",S.PPP!=null?`${S.PPP} p (${S.PPG}+${Math.max(0,S.PPP-S.PPG)})`:`${S.PPG} mål`]);
+    r.push(["Skott",S.SOG?`${S.SOG} · ${svn(100*S.G/S.SOG,1)} %`:String(S.SOG)]);
+    r.push(["Istid/match",np&&np.toi?np.toi:null]);
+    r.push(["Utvisningar",`${S.PIM} min`]);
+  }
+  if(rp.lastSeason) r.push(["Fjolåret",rp.lastSeason]);
+  return `<div class="sec statbox"${catAttr("Statistik")}><h3>Statistik</h3>${big}<dl class="sl">${r.map(([k,v])=>`<div><dt>${k}</dt><dd${v==null?' class="na"':""}>${v==null?"hämtas":esc(v)}</dd></div>`).join("")}</dl></div>`;
+}
+function openPlayer(key, side, full){
+  if(!DATA.cards[key]){ const no=key.slice(1); if(rosterOf(side).some(x=>x.no===no)) return openRosterCard(DATA.teams[side].name, no, full); }
   const t=DATA.teams[side], c=teamColor(t), card=DATA.cards[key]||{}, p=playerFromLineup(key)||{};
-  const F=card.fields||{};
+  const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
   const name=p.name||card.nameCaps||"";
+  const np0=NHL&&NHL.match?nhlP(side,p.no||card.no||"",name):null, sbox=statHTML(rp,np0);
+  const F=dedupe(card.fields||{},rp,np0&&np0.toi); if(sbox) delete F["Statistik"];
   const sec=(k,wide)=>F[k]?`<div class="sec${wide?" wide":""}"${catAttr(k)}><h3>${esc(k)}</h3>${ul(F[k],/klubbar/i.test(k))}</div>`:"";
   // Hårdfakta-block: hämta fysisk data och kontrakt från truppen
-  const rp=(DATA.rosters[t.name]?.players||[]).find(x=>x.no===(card.no||p?.no||""));
   const hfBlock=hfHTML(rp);
-  let body=duoHTML(goalFactsHTML(side,p.no||card.no,name),flagsHTML(flagsOfFields(F)));
+  let body=topHTML(goalFactsHTML(side,p.no||card.no,name),flagsHTML(flagsOfFields(F)),sbox);
   if(F["Sänd"]) body+=`<div class="send"><h3>Sänd</h3>${ul(F["Sänd"])}</div>`;
   body+=hfBlock+`<div class="cgrid">${ORDER_MAIN.map(k=>sec(k,k==="Aktuellt")).join("")}${ORDER_BACK.map(k=>sec(k,false)).join("")}</div>`;
   if(!card.fields) body=goalFactsHTML(side,p.no||card.no,name)+`<p class="empty-note">Inget spelarkort i arket för #${esc(p.no)} ännu.</p>`;
@@ -865,13 +984,13 @@ function openPlayer(key, side){
       <div><div class="team">${esc(t.name)} ${flag(p.flag)}</div>
         <div class="cname">${esc(name)}</div>
         ${card.pron?`<div class="pron">[${esc(card.pron)}]</div>`:""}
-        ${card.meta?`<div class="meta">${esc(card.meta)}</div>`:""}
-        ${p.stat?`<div class="meta">${esc(p.stat)}</div>`:""}
+        ${card.meta?`<div class="meta">${metaHTML(card.meta,rp)}</div>`:""}
+        ${p.stat&&!sbox?`<div class="meta fullonly">${esc(p.stat)}</div>`:""}
         ${hrGamelogHTML(name||(rp&&rp.name),(NHL&&NHL.match?(nhlP(side,p.no||card.no||"",name)||{}).id:null))}
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${annCardHTML(key)}
-    <div class="cbody">${body}</div>`);
+    <div class="cbody">${airHTML(side,p.no||card.no,name,p.stat,Object.values(F),F["Aktuellt"],F["Denna säsong"],rp)}<div class="fullv">${body}</div></div>${airBtn}`, !full);
 }
 function openTeam(side){
   const t=DATA.teams[side], c=teamColor(t), f=t.facts||{};
@@ -896,7 +1015,8 @@ function openTeam(side){
       <button class="close" aria-label="Stäng">×</button></div>
     <div class="cbody">${body}</div>`);
 }
-function show(color, html){
+function show(color, html, air){
+  cardEl.classList.toggle("air",!!air);
   cardEl.style.setProperty("--c",color); cardEl.innerHTML=html; cardEl.style.transform="";
   bd.classList.add("open"); bd.setAttribute("aria-hidden","false");
   cardEl.querySelector(".cbody").scrollTop=0;
@@ -958,7 +1078,8 @@ document.getElementById("board").addEventListener("click",e=>{
   const tile=e.target.closest(".tile[data-key]"); if(tile) return openPlayer(tile.dataset.key,tile.dataset.side);
   const th=e.target.closest(".thead"); if(th) openTeam(th.dataset.team);
 });
-bd.addEventListener("click",e=>{ if(e.target===bd||e.target.closest(".close")) hide(); });
+bd.addEventListener("click",e=>{ if(e.target.closest("[data-air]")){ cardEl.classList.toggle("air"); cardEl.querySelector(".cbody").scrollTop=0; return; }
+  if(e.target===bd||e.target.closest(".close")) hide(); });
 
 /* Markeringar i spelarkort */
 function annCardHTML(key){
@@ -1175,12 +1296,12 @@ function renderRoster(){
 }
 document.getElementById("roster").addEventListener("click",e=>{
   const ch=e.target.closest(".chip[data-team]"); if(ch){ curRoster=ch.dataset.team; renderRoster(); document.getElementById("roster").scrollTop=0; return; }
-  const rr=e.target.closest(".rr[data-no]"); if(rr) openRosterCard(curRoster, rr.dataset.no);
+  const rr=e.target.closest(".rr[data-no]"); if(rr) openRosterCard(curRoster, rr.dataset.no, true);
 });
 
-function openRosterCard(team,no){
+function openRosterCard(team,no,full){
   const side = team===DATA.teams.H.name?"H":team===DATA.teams.B.name?"B":null;
-  if(side && DATA.cards[side+no]) return openPlayer(side+no, side);
+  if(side && DATA.cards[side+no]) return openPlayer(side+no, side, full);
   const p=(DATA.rosters[team].players||[]).find(x=>x.no===no); if(!p) return;
   const c=COLORS[teamAbbr(team)]||"#8b98a8";
   const pos=(p.pos||"").replace(/[()]/g,"");
@@ -1189,22 +1310,24 @@ function openRosterCard(team,no){
   const statLine=[stat, p.lastSeason?"Fjol "+p.lastSeason:"", p.pp?"PP: "+p.pp:"", p.streak?"Svit: "+p.streak:"", p.statSpec?p.statSpec:""].filter(Boolean).join(" | ");
   const bg=[p.pob?"Född: "+p.pob+(p.dob?" ("+p.dob+")":""):"", (p.h&&p.w)?"Längd/vikt: "+p.h+" cm / "+p.w+" kg":"", p.draft?"Draft: "+p.draft:"", p.contract?"Kontrakt t.o.m.: "+p.contract+(p.cap?" · "+p.cap:""):"", p.clubs?"Klubbar: "+p.clubs:""].filter(Boolean).join("\n");
   const awards=[p.awards?"Utmärkelser: "+p.awards:"", p.indAwards?"Individuellt: "+p.indAwards:""].filter(Boolean).join("\n");
+  const np0=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null, sbox=statHTML(p,np0);
+  const D=dedupe({"Bakgrund":bg,"Karriär":p.career,"Familj":p.family,"Denna säsong":p.season},p,np0&&np0.toi);
   const sec=(k,v,wide)=>v?`<div class="sec${wide?" wide":""}"${catAttr(k)}><h3>${esc(k)}</h3>${ul(v,/klubbar/i.test(k))}</div>`:"";
   show(c, `<div class="chead"><span class="grab"></span>
       <div class="bigno">${noHTML(team,p.no)}</div>
       <div><div class="team">${esc(team)} ${flag(p.flag)}</div>
         <div class="cname">${esc(p.name)}</div>
         ${p.pron?`<div class="pron">[${esc(p.pron)}]</div>`:""}
-        <div class="meta">${esc(meta)}</div>
-        ${statLine?`<div class="meta">${esc(statLine)}</div>`:""}
+        <div class="meta">${metaHTML(meta,p)}</div>
+        ${statLine&&!sbox?`<div class="meta fullonly">${esc(statLine)}</div>`:""}
         ${hrGamelogHTML(p.name,(side&&NHL&&NHL.match?(nhlP(side,p.no,p.name)||{}).id:null))}
       </div>
       <button class="close" aria-label="Stäng">×</button></div>
     ${side ? annCardHTML(side+no) : ""}
-    <div class="cbody">${duoHTML(side?goalFactsHTML(side,p.no,p.name):"",flagsHTML(flagsOf(p.news,p.temp,p.season)))}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}${hfHTML(p)}<div class="cgrid">
-      ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",p.season)}${sec("Tillfälligt",p.temp)}
-      ${sec("Karriär",p.career)}${sec("Meriter",awards)}${sec("Bakgrund",bg)}${sec("Sagt om",p.quotes)}${sec("Familj",p.family)}
-    </div>${pnewsHTML(team,p.no)}${researchHTML(p.name,teamAbbr(team),p.flag,(()=>{const n=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null;return n&&n.id;})())}</div>`);
+    <div class="cbody">${airHTML(side,p.no,p.name,stat,[p.news,p.temp,p.season,p.career,p.family,p.quotes],p.news,D["Denna säsong"],p)}<div class="fullv">${topHTML(side?goalFactsHTML(side,p.no,p.name):"",flagsHTML(flagsOf(p.news,p.temp,p.season)),sbox)}${p.send?`<div class="send"><h3>Sänd</h3>${ul(p.send)}</div>`:""}${hfHTML(p)}<div class="cgrid">
+      ${sec("Aktuellt",p.news,true)}${sec("Denna säsong",D["Denna säsong"])}${sec("Tillfälligt",p.temp)}
+      ${sec("Karriär",D["Karriär"])}${sec("Meriter",awards)}${sec("Bakgrund",D["Bakgrund"])}${sec("Sagt om",p.quotes)}${sec("Familj",D["Familj"])}
+    </div>${pnewsHTML(team,p.no)}${researchHTML(p.name,teamAbbr(team),p.flag,(()=>{const n=side&&NHL&&NHL.match?nhlP(side,p.no,p.name):null;return n&&n.id;})())}</div></div>${airBtn}`, !full);
 }
 /* ---------- HEAD-TO-HEAD ---------- */
 const PCT=/procent|powerplay|boxplay|tekning/i;

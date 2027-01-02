@@ -181,7 +181,11 @@ def player_facts(p, team_ab):
         out["lastSeasonWithGoal"] = season_label(max(s["season"] for s in older)) if older else ""
         out["searched"] = f"{season_label(nhl_seasons[min(len(nhl_seasons), SEASONS_BACK)-1])}–" if nhl_seasons else ""
     # de senaste 10 matcherna (mål per match) för formkurva
-    recent = sorted(game_log(p["id"], cur, 2), key=lambda g: g.get("gameDate", ""), reverse=True)[:10] if cur else []
+    log = game_log(p["id"], cur, 2) if cur else []
+    recent = sorted(log, key=lambda g: g.get("gameDate", ""), reverse=True)[:10]
+    # istid per match i snitt ("23:31"); saknas fältet lämnas uppgiften tom
+    sec = [int(m) * 60 + int(x) for m, _, x in (str(g.get("toi") or "").partition(":") for g in log) if m.isdigit() and x.isdigit()]
+    out["toi"] = "%d:%02d" % divmod(round(sum(sec) / len(sec)), 60) if sec else ""
     out["last10"] = [g.get("goals", 0) for g in recent]
     out["last10pts"] = sum(g.get("points", 0) for g in recent)
     return out
