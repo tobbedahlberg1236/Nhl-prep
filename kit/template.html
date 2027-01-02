@@ -545,6 +545,68 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
 .airb:active{background:var(--tile-h)}
 .airb .a1,.card.air .airb .a2{display:none}.card.air .airb .a1{display:inline}
 .card:not(.air) .airb{height:42px;font-size:15px}
+/* ===== Bara iPad Mini (744 x 1133 punkter, pekskärm). Vanliga iPads är minst 768 breda stående och aldrig 1133 breda liggande. ===== */
+@media (pointer:coarse) and (orientation:portrait) and (min-width:730px) and (max-width:760px),
+       (pointer:coarse) and (orientation:landscape) and (min-width:1125px) and (max-width:1140px){
+  .tile .info{align-self:center}
+  .top{padding:0 8px;gap:6px}
+  .tabs{gap:0}
+  .tab{padding:6px 6px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+  .tab .badge{margin-left:4px}
+  .top .upd{display:none}
+  .top .goal{margin-left:auto}
+  .top .live{margin-left:auto;padding:4px 8px;gap:6px;font-size:13px}
+  .top .live:not([hidden])~.goal{margin-left:0}
+  .top .live b{font-size:15px}
+  .top .iconbtn{padding:0 8px;flex:none;white-space:nowrap}
+  body:not(.edit) #edit,#fs{font-size:0}
+  body:not(.edit) #edit::before{content:"✎";font-size:15px}
+  #fs::before{content:"⛶";font-size:15px}
+  .board{padding:6px 8px 6px}
+  .thead{padding:2px 2px 4px;border-bottom-width:2px;align-items:center}
+  .thead .tname{font-size:24px}
+  .thead>div:first-child{display:flex;align-items:baseline;gap:10px}
+  .rows{padding-top:5px;gap:4px}
+  .row.sep{margin-top:0}
+  .row.g{margin-top:4px}.row.g::before{top:-4px}
+  .tile .ann-btn{bottom:3px;right:4px}
+}
+@media (pointer:coarse) and (orientation:portrait) and (min-width:730px) and (max-width:760px){
+  .top h1{display:none}
+  .top{gap:5px}.tabs{flex:none}.tab{padding:6px 5px;letter-spacing:.01em}
+  .top .live{min-width:0;overflow:hidden}
+  .top .live:not([hidden])~#fs,body.edit .top #reload,body.edit .top #theme{display:none}
+  /* Båda lagen på en skärm: tre rader per bricka, form och draft till höger. Fjolåret finns på spelarkortet. */
+  body:not(.edit) .board{grid-template-rows:minmax(min-content,1fr) minmax(min-content,1fr);gap:8px}
+  body:not(.edit) .rows{grid-template-rows:repeat(8,minmax(51px,1fr));grid-auto-rows:auto}
+  .thead .tsub br{display:none}
+  .thead .tsub b{margin-right:10px}
+  .tile{gap:6px;padding:0 6px 0 4px}
+  .tile .no{font-size:26px;min-width:30px;padding-top:12px}
+  .tile .fnl{font-size:13px;line-height:1.1}
+  .tile .nm{font-size:19px;line-height:1.05;margin-top:0;padding-right:46px}
+  .tile .st{font-size:14px;line-height:1.1;margin-top:1px;padding-right:58px}
+  .tile .st2{display:none}
+  .tile .st3{position:absolute;right:20px;bottom:5px;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;overflow:visible}
+  .tile .st3 i{display:none}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:1125px) and (max-width:1140px){
+  .top{gap:10px}.tab{padding:6px 9px}
+  .top h1{white-space:nowrap}
+  .board{gap:12px;padding-bottom:4px}
+  .thead{padding-bottom:2px}
+  body:not(.edit) .rows{grid-template-rows:repeat(8,minmax(66px,1fr));grid-auto-rows:auto;gap:3px}
+  .tile{gap:5px;padding:0 5px 0 3px}
+  .tile .no{font-size:25px;min-width:28px;padding-top:8px}
+  .tile .flag{font-size:11px;margin-right:3px}
+  .tile .fnl{font-size:12.5px;line-height:13px;padding-right:58px}
+  .tile .age{font-size:11px;margin-left:2px}
+  .tile .trc{right:5px}.tile .ctr{font-size:9px;letter-spacing:0}
+  .tile .nm{font-size:18px;line-height:18px;margin-top:0}
+  .tile .st{font-size:13px;line-height:14px;margin-top:0}
+  .tile .st2,.tile .st3{font-size:11px;line-height:11.5px;margin-top:0}
+  .thead .tsub{font-size:12px;line-height:1.15}
+}
 </style>
 </head>
 <body>
