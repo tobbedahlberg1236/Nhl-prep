@@ -1,8 +1,8 @@
 [
 {"Player": "Pyotr Kochetkov", "Lag": "CAR", "GP": 24, "W": 21, "L": 2, "OTL": 1, "SV%": 0.91, "GAA": 1.87173, "SO": 3},
+{"Player": "Jesper Wallstedt", "Lag": "MIN", "GP": 34, "W": 21, "L": 6, "OTL": 6, "SV%": 0.90471, "GAA": 2.42142, "SO": 0},
 {"Player": "Linus Ullmark", "Lag": "OTT", "GP": 26, "W": 20, "L": 5, "OTL": 1, "SV%": 0.92622, "GAA": 1.84759, "SO": 1},
 {"Player": "Devon Levi", "Lag": "EDM", "GP": 25, "W": 20, "L": 5, "OTL": 0, "SV%": 0.9095, "GAA": 2.42915, "SO": 2},
-{"Player": "Jesper Wallstedt", "Lag": "MIN", "GP": 33, "W": 20, "L": 6, "OTL": 6, "SV%": 0.90389, "GAA": 2.43441, "SO": 0},
 {"Player": "Jake Oettinger", "Lag": "DAL", "GP": 30, "W": 19, "L": 8, "OTL": 2, "SV%": 0.90387, "GAA": 2.28463, "SO": 6},
 {"Player": "Logan Thompson", "Lag": "WSH", "GP": 30, "W": 18, "L": 10, "OTL": 0, "SV%": 0.89271, "GAA": 2.75014, "SO": 3},
 {"Player": "Jacob Markstrom", "Lag": "FLA", "GP": 25, "W": 17, "L": 5, "OTL": 2, "SV%": 0.90217, "GAA": 2.57134, "SO": 2},
@@ -52,7 +52,7 @@
 {"Player": "Joey Daccord", "Lag": "SEA", "GP": 20, "W": 6, "L": 9, "OTL": 2, "SV%": 0.87321, "GAA": 3.90346, "SO": 0},
 {"Player": "Leevi Merilainen", "Lag": "VAN", "GP": 29, "W": 6, "L": 18, "OTL": 2, "SV%": 0.88543, "GAA": 3.43865, "SO": 0},
 {"Player": "Sebastian Cossa", "Lag": "UTA", "GP": 15, "W": 6, "L": 5, "OTL": 2, "SV%": 0.87135, "GAA": 3.40389, "SO": 0},
-{"Player": "Sergei Murashov", "Lag": "PIT", "GP": 17, "W": 6, "L": 9, "OTL": 2, "SV%": 0.88778, "GAA": 3.27752, "SO": 0},
+{"Player": "Sergei Murashov", "Lag": "PIT", "GP": 18, "W": 6, "L": 10, "OTL": 2, "SV%": 0.88679, "GAA": 3.31894, "SO": 0},
 {"Player": "Michal Postava", "Lag": "DET", "GP": 10, "W": 6, "L": 2, "OTL": 1, "SV%": 0.92946, "GAA": 1.95608, "SO": 1},
 {"Player": "Semyon Varlamov", "Lag": "NYI", "GP": 16, "W": 5, "L": 5, "OTL": 4, "SV%": 0.89567, "GAA": 2.88908, "SO": 0},
 {"Player": "John Gibson", "Lag": "DET", "GP": 19, "W": 5, "L": 11, "OTL": 1, "SV%": 0.8561, "GAA": 3.49388, "SO": 1},
