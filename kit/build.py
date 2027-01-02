@@ -77,7 +77,7 @@ def team_facts(team):
                 "homeAway": g("Hemma/borta (auto)"), "special": g("PP/BP (auto)"),
                 "coach": g("Tränare"), "assistants": g("Assisterande"),
                 "goalieCoach": g("Målvaktstränare"), "gm": g("General Manager"),
-                "captain": g("Kapten"), "in": g("Truppförändring in"), "out": g("Truppförändring ut"),
+                "captain": g("Kapten (auto)") or g("Kapten"), "in": g("Truppförändring in"), "out": g("Truppförändring ut"),
                 "history": g("Klubbens historia"), "titles": g("Titlar"), "retired": g("Pensionerade tröjor"),
             }
     return {}

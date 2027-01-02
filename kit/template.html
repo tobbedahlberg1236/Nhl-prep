@@ -876,7 +876,8 @@ function openPlayer(key, side){
 function openTeam(side){
   const t=DATA.teams[side], c=teamColor(t), f=t.facts||{};
   const nm=v=>v?String(v).split(/\s*[,*|(]\s*|\.\s/)[0].trim():"";   // bara namnet i faktalistan – detaljerna står under egen rubrik
-  const kv=[["Tränare",nm(f.coach)],["General manager",nm(f.gm)],["Assisterande",f.assistants],["Målvaktstränare",f.goalieCoach],["Kapten",f.captain],
+  const cap=String(f.captain||"").match(/^C:\s*(.*?)\s*(?:\|\s*A:\s*(.*))?$/);   // "C: namn | A: namn, namn" från Lagfakta
+  const kv=[["Tränare",nm(f.coach)],["General manager",nm(f.gm)],["Assisterande",f.assistants],["Målvaktstränare",f.goalieCoach],["Kapten",cap?cap[1]:f.captain],["Ass. kaptener",cap?cap[2]:""],
     ["Tabell",f.table],["Form",f.l10],["Hemma/borta",f.homeAway],["PP/BP",f.special]].filter(x=>x[1]);
   const sec=(h,v,wide)=>v?`<div class="sec${wide?" wide":""}"${catAttr(h)}><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
   const ab=f.abbr||NAME2ABBR[t.name];
