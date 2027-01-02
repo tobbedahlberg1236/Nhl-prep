@@ -499,6 +499,13 @@ body.edit .tile .no[data-nr]{cursor:text;outline:1px dashed color-mix(in srgb,va
   .card{position:relative}
   .card>.ann-row{position:absolute;top:70px;right:22px;border:0;padding:0;z-index:2}
 }
+/* Lagkortet: tre fasta spalter på bred skärm */
+.tgrid{display:grid;grid-template-columns:1fr;gap:0 28px}
+.tcol{min-width:0}
+.tgrid .kv{grid-template-columns:auto 1fr;gap:5px 12px}
+.tgrid .kv dt{white-space:nowrap}
+@media (min-width:1000px) and (orientation:landscape){ .tgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:700px) and (max-width:999px){ .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 </style>
 </head>
 <body>
@@ -666,7 +673,7 @@ function fmtLine(x, isClubs){
 const FLAGRE1=/^([!?])\s*(\S.*)$/, FLAGRE2=/^(\+)(?:\s+(\S.*)|([^\d\s].*))$/;
 const FLAGCLS={"!":"r","+":"g","?":"y"}, FLAGORD={r:0,y:1,g:2};
 function flagParts(txt){ const f=[],rest=[]; for(const b of bullets(txt)){ const m=b.match(FLAGRE1)||b.match(FLAGRE2); if(m) f.push({c:FLAGCLS[m[1]],m:m[1],t:m[2]||m[3]}); else rest.push(b); } return {flags:f,rest}; }
-function ul(txt,isClubs){ const b=flagParts(txt).rest; return b.length?`<ul>${b.map(x=>`<li>${fmtLine(x,isClubs)}</li>`).join("")}</ul>`:""; }
+function ul(txt,isClubs){ const b=flagParts(txt).rest.map(x=>String(x).replace(/^\s*[-–*•](?:\s+|(?=[A-Za-zÅÄÖÉåäöé]))/,"")).filter(x=>x.trim()&&!/^[\s\-–—_*=·.•]+$/.test(x)); return b.length?`<ul>${b.map(x=>`<li>${fmtLine(x,isClubs)}</li>`).join("")}</ul>`:""; }
 function flagsOf(...txts){ return txts.flatMap(x=>flagParts(x).flags).sort((a,b)=>FLAGORD[a.c]-FLAGORD[b.c]); }
 function flagsOfFields(F){ F=F||{}; return flagsOf(F["Aktuellt"],F["Kan hända"],F["Denna säsong"],F["Tillfälligt"]); }
 function flagBold(s){ return esc(s).replace(/\d+\s+\S+\s+på\s+\d+|\d+\s+på\s+\d+|\d+\s?[-–]\s?\d+(?:\s?[-–]\s?\d+)*|\d+[.,]\d+\s?%/g,'<b class="fn">$&</b>'); }
@@ -813,7 +820,9 @@ function render(){
 const bd=document.getElementById("bd"), cardEl=document.getElementById("card");
 /* Färg per kategori på spelarkortet (rubrik + kant). Röd och blå är reserverade för draft och lagnamn. */
 const CATCOL={"aktuellt":"#f08a3c","kan hända":"#f5b971","statistik":"#3fb37f","denna säsong":"#3fb37f","tillfälligt":"#e8d34a",
-  "karriär":"#a98bf0","meriter":"#c9a14a","bakgrund":"#9aa4b2","klubbar":"#9aa4b2","sagt om":"#3cc4c4","familj":"#e08fb0"};
+  "karriär":"#a98bf0","meriter":"#c9a14a","bakgrund":"#9aa4b2","klubbar":"#9aa4b2","sagt om":"#3cc4c4","familj":"#e08fb0",
+  "fakta":"#9aa4b2","form & spel":"#3fb37f","frånvaro / skador":"#f08a3c","spelare att lyfta":"#a98bf0","truppförändringar in":"#3cc4c4","truppförändringar ut":"#3cc4c4",
+  "tränaren":"#c9a14a","general manager":"#c9a14a","titlar":"#e8d34a","pensionerade tröjor":"#9aa4b2","klubbens historia":"#9aa4b2"};
 function catAttr(h){ const c=CATCOL[String(h).replace(/<[^>]*>/g,"").trim().toLowerCase()]; return c?` data-cat style="--sc:${c}"`:""; }
 const ORDER_MAIN=["Aktuellt","Kan hända","Statistik","Denna säsong","Tillfälligt"];
 const ORDER_BACK=["Karriär","Meriter","Bakgrund","Sagt om","Familj"];
@@ -866,22 +875,23 @@ function openPlayer(key, side){
 }
 function openTeam(side){
   const t=DATA.teams[side], c=teamColor(t), f=t.facts||{};
-  const kv=[["Tränare",f.coach],["Assisterande",f.assistants],["Målvaktstränare",f.goalieCoach],["General manager",f.gm],["Kapten",f.captain],
+  const nm=v=>v?String(v).split(/\s*[,*|(]\s*|\.\s/)[0].trim():"";   // bara namnet i faktalistan – detaljerna står under egen rubrik
+  const kv=[["Tränare",nm(f.coach)],["General manager",nm(f.gm)],["Assisterande",f.assistants],["Målvaktstränare",f.goalieCoach],["Kapten",f.captain],
     ["Tabell",f.table],["Form",f.l10],["Hemma/borta",f.homeAway],["PP/BP",f.special]].filter(x=>x[1]);
   const sec=(h,v,wide)=>v?`<div class="sec${wide?" wide":""}"${catAttr(h)}><h3>${h}</h3>${ul(v,/klubbar/i.test(h))}</div>`:"";
+  const ab=f.abbr||NAME2ABBR[t.name];
   const body=`${f.bullets?`<div class="send"><h3>Att ta upp</h3>${ul(f.bullets)}</div>`:""}
-    <div class="cgrid">
-      <div class="sec wide"><h3>Fakta</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v.split(/\s*\|\s*/)[0])}</dd>`).join("")}</dl></div>
-      ${sec("Frånvaro / skador",f.injuries)}${sec("Form & spel",f.form)}
-      ${sec("Spelare att lyfta",f.playerBullets,true)}
-      ${sec("Truppförändringar in",f.in)}${sec("Truppförändringar ut",f.out)}
-      ${sec("Tränaren",f.coach)}${sec("General manager",f.gm)}
-      ${sec("Klubbens historia",f.history,true)}${sec("Titlar",f.titles)}${sec("Pensionerade tröjor",f.retired)}
-    </div>${(()=>{const ab=f.abbr||NAME2ABBR[t.name]; const it=itemsFor(ab).slice(0,4);
-      return it.length?`<div class="nsec">Senaste nytt</div>${it.map(itemHTML).join("")}`:"";})()}${teamResearchHTML(f.abbr||NAME2ABBR[t.name])}`;
+    <div class="tgrid">
+      <div class="tcol"><div class="sec"${catAttr("Fakta")}><h3>Fakta</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(String(v).split(/\s*\|\s*/)[0])}</dd>`).join("")}</dl></div>
+        ${sec("Form & spel",f.form)}${sec("Frånvaro / skador",f.injuries)}</div>
+      <div class="tcol">${sec("Spelare att lyfta",f.playerBullets)}${sec("Truppförändringar in",f.in)}${sec("Truppförändringar ut",f.out)}</div>
+      <div class="tcol">${sec("Tränaren",f.coach)}${sec("General manager",f.gm)}${sec("Titlar",f.titles)}${sec("Pensionerade tröjor",f.retired)}</div>
+    </div>
+    ${sec("Klubbens historia",f.history,true)}${(()=>{const it=itemsFor(ab).slice(0,4);
+      return it.length?`<div class="nsec">Senaste nytt</div>${it.map(itemHTML).join("")}`:"";})()}${teamResearchHTML(ab)}`;
   show(c, `<div class="chead"><span class="grab"></span>
       <div><div class="team">Lagkort</div><div class="cname">${esc(t.name)}</div>
-      ${t.standing?`<div class="meta">${esc(t.standing)}</div>`:""}${teamExtHTML(f.abbr||NAME2ABBR[t.name])}</div>
+      ${t.standing?`<div class="meta">${esc(t.standing)}</div>`:""}${teamExtHTML(ab)}</div>
       <button class="close" aria-label="Stäng">×</button></div>
     <div class="cbody">${body}</div>`);
 }
